@@ -1,7 +1,9 @@
-const CACHE_NAME = 'stok-jkwpkl-v3';
+const CACHE_NAME = 'stok-jkwpkl-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './assets/app.css',
+  './assets/app.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
