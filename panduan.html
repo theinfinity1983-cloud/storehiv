@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panduan Pengguna — Sistem Pengurusan Stok JKWPKL</title>
+  <meta name="description" content="Panduan lengkap penggunaan Sistem Pengurusan Stok Unit HIV / STI / Hep C • JKWPKL &amp; Putrajaya." />
+  <meta property="og:title" content="Panduan Pengguna — Sistem Pengurusan Stok JKWPKL" />
+  <meta property="og:description" content="Panduan lengkap mengikut tahap akses, aliran permohonan stok, pengurusan batch &amp; tarikh luput (FEFO), serta pemasangan PWA." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #301470;
+      --primary-mid: #3c198c;
+      --primary-light: #4c21b3;
+      --blue: #0284c7;
+      --teal: #0d9488;
+      --success: #16a34a;
+      --warning: #d97706;
+      --orange: #ea580c;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #040d21 linear-gradient(165deg, #040d21 0%, #101935 55%, #1c103b 100%);
+      min-height: 100vh;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.62;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(44, 18, 105, 0.98) 0%, rgba(74, 31, 176, 0.98) 100%);
+      color: #ffffff;
+      padding: 38px 20px 48px;
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f1f5f9;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      font-weight: 500;
+      opacity: 0.92;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .top-actions {
+      max-width: 1040px;
+      margin: -22px auto 22px;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 10;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 4px 20px 32px;
+      flex: 1;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 26px 26px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      margin-bottom: 20px;
+      border-top: 5px solid var(--primary-light);
+      scroll-margin-top: 20px;
+    }
+
+    .card.stripe-teal { border-top-color: var(--teal); }
+    .card.stripe-blue { border-top-color: var(--blue); }
+    .card.stripe-orange { border-top-color: var(--orange); }
+    .card.stripe-purple { border-top-color: var(--purple); }
+    .card.stripe-green { border-top-color: var(--success); }
+    .card.stripe-danger { border-top-color: var(--danger); }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: var(--bg-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary-light);
+      background: #ffffff;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+    }
+
+    .toc-link i {
+      width: 18px;
+      text-align: center;
+      color: var(--primary-light);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ede9fe;
+      color: var(--primary-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .stripe-teal .section-icon { background: #ccfbf1; color: var(--teal); }
+    .stripe-blue .section-icon { background: #e0f2fe; color: var(--blue); }
+    .stripe-orange .section-icon { background: #ffedd5; color: var(--orange); }
+    .stripe-purple .section-icon { background: #f3e8ff; color: var(--purple); }
+    .stripe-green .section-icon { background: #dcfce7; color: var(--success); }
+    .stripe-danger .section-icon { background: #fee2e2; color: var(--danger); }
+
+    .section-title h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .section-title p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p + p {
+      margin-top: 8px;
+    }
+
+    ol, ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      font-size: 0.91rem;
+      color: #334155;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .role-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--bg-soft);
+    }
+
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .role-1 { background: #7c3aed; }
+    .role-2 { background: #0284c7; }
+    .role-3 { background: #0d9488; }
+
+    .role-box h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .role-box p, .role-box li {
+      font-size: 0.84rem;
+      color: #475569;
+    }
+
+    .flow-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .flow-node {
+      background: #ffffff;
+      border: 1px solid #c4b5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .flow-arrow {
+      color: var(--primary-light);
+      font-size: 0.9rem;
+    }
+
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border: 1px solid transparent;
+    }
+
+    .callout i {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .callout-info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .callout-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .callout-ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi-card {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 3px;
+    }
+
+    .kpi-card span {
+      font-size: 0.78rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .kpi-expired { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .kpi-critical { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+    .kpi-soon { background: #fefce8; border-color: #fef08a; color: #854d0e; }
+    .kpi-safe { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      background: var(--bg-soft);
+    }
+
+    .faq-item strong {
+      display: block;
+      font-size: 0.91rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .faq-item p {
+      font-size: 0.86rem;
+      color: #475569;
+    }
+
+    .empty-search {
+      text-align: center;
+      color: #e2e8f0;
+      padding: 28px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .bottom-cta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 20px 28px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+    }
+
+    footer strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header h1 { font-size: 1.48rem; }
+      .card { padding: 20px 18px; }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      header {
+        background: #301470 !important;
+        color: #ffffff !important;
+        box-shadow: none;
+        padding: 20px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .top-actions, .toc-card, .bottom-cta, .search-box {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .role-tag, .kpi-card, .callout {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      footer {
+        color: #475569;
+      }
+      footer strong {
+        color: #0f172a;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-badge"><i class="fa-solid fa-book-open"></i> Dokumentasi Rasmi Sistem</div>
+    <h1>Panduan Pengguna Sistem</h1>
+    <p>Sistem Pengurusan Stok Unit HIV / STI / Hep C &bull; JKWPKL &amp; Putrajaya (3 Tahap Akses, 28 Fasiliti, 25 Item Rasmi)</p>
+  </header>
+
+  <div class="top-actions">
+    <a href="./index.html" class="btn btn-primary">
+      <i class="fa-solid fa-arrow-left"></i> Kembali ke Sistem
+    </a>
+    <button type="button" class="btn btn-secondary" onclick="window.print()">
+      <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+    </button>
+  </div>
+
+  <main class="container">
+    <!-- Carian & Isi Kandungan -->
+    <section class="card toc-card">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="guideSearch" placeholder="Cari topik panduan (contoh: kata laluan, batch, FEFO, PKD, PWA, declare)..." oninput="filterGuide()" />
+      </div>
+      <div class="toc-grid">
+        <a href="#tahap-akses" class="toc-link"><i class="fa-solid fa-layer-group"></i> 1. Tahap Akses &amp; Aliran</a>
+        <a href="#daftar-login" class="toc-link"><i class="fa-solid fa-user-plus"></i> 2. Daftar ID &amp; Log Masuk</a>
+        <a href="#fungsi-asas" class="toc-link"><i class="fa-solid fa-boxes-stacked"></i> 3. Semak, Mohon &amp; Declare</a>
+        <a href="#batch-fefo" class="toc-link"><i class="fa-solid fa-calendar-xmark"></i> 4. Batch &amp; Tarikh Luput</a>
+        <a href="#admin-pkd" class="toc-link"><i class="fa-solid fa-hospital-user"></i> 5. Panduan Admin PKD</a>
+        <a href="#superadmin" class="toc-link"><i class="fa-solid fa-crown"></i> 6. Panduan SuperAdmin</a>
+        <a href="#pasang-pwa" class="toc-link"><i class="fa-solid fa-mobile-screen-button"></i> 7. Pasang Aplikasi (PWA)</a>
+        <a href="#faq" class="toc-link"><i class="fa-solid fa-circle-question"></i> 8. Soalan Lazim (FAQ)</a>
+        <a href="#senarai-fasiliti" class="toc-link"><i class="fa-solid fa-hospital"></i> 9. Senarai 28 Fasiliti</a>
+      </div>
+    </section>
+
+    <div id="emptySearchMsg" class="empty-search">
+      <i class="fa-solid fa-circle-info"></i> Tiada bahagian panduan yang sepadan dengan carian anda.
+    </div>
+
+    <!-- 1. Tahap Akses & Aliran -->
+    <section id="tahap-akses" class="card stripe-purple guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <h2>1. Tahap Akses &amp; Aliran Permohonan Stok</h2>
+          <p>Sistem menggunakan 3 tahap akses automatik berdasarkan fasiliti yang dipilih semasa pendaftaran.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="role-box">
+          <div class="role-tag role-1"><i class="fa-solid fa-crown"></i> Level 1</div>
+          <h4>SuperAdmin JKWPKL</h4>
+          <p>Untuk pegawai <strong>JKWPKL (Ibu Pejabat)</strong>. Tab tersedia:</p>
+          <ul>
+            <li>Urus &amp; Lulus Stor Utama</li>
+            <li>Semua Stor Fasiliti (28 stor)</li>
+            <li>Kelulusan Akaun baharu</li>
+            <li>Semakan Baki Stor</li>
+            <li>Batch &amp; Tarikh Luput (FEFO)</li>
+          </ul>
+        </div>
+        <div class="role-box">
+          <div class="role-tag role-2"><i class="fa-solid fa-building-shield"></i> Level 2</div>
+          <h4>Admin PKD</h4>
+          <p>Untuk <strong>5 Pejabat Kesihatan Daerah</strong> (PKTT, PKK, PKLP, PKC, PKPJ). Tab tersedia:</p>
+          <ul>
+            <li>Lulus &amp; Pantau Klinik PKD</li>
+            <li>Semakan Baki Stor</li>
+            <li>Mohon Stok (ke Stor Utama)</li>
+            <li>Declare Stor Sendiri</li>
+            <li>Batch &amp; Tarikh Luput (FEFO)</li>
+          </ul>
+        </div>
+        <div class="role-box">
+          <div class="role-tag role-3"><i class="fa-solid fa-user-doctor"></i> Level 3</div>
+          <h4>Fasiliti (Klinik &amp; Hospital)</h4>
+          <p>Untuk <strong>20 Klinik Kesihatan</strong> serta <strong>HKL &amp; HTA</strong>. Tab tersedia:</p>
+          <ul>
+            <li>Semakan Baki Stor</li>
+            <li>Mohon Stok</li>
+            <li>Declare Stor Sendiri</li>
+            <li>Batch &amp; Tarikh Luput (FEFO)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-route" style="color:var(--primary-light);"></i> Aliran Rasmi Permohonan Stok</h3>
+      <div class="flow-strip">
+        <span class="flow-node">Klinik Kesihatan</span>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <span class="flow-node">Stor PKD Seliaan <em>atau</em> Stor Utama JKWPKL</span>
+      </div>
+      <div class="flow-strip">
+        <span class="flow-node">Admin PKD / Hospital (HKL &amp; HTA)</span>
+        <i class="fa-solid fa-arrow-right flow-arrow"></i>
+        <span class="flow-node">Stor Utama JKWPKL (Ibu Pejabat)</span>
+      </div>
+    </section>
+
+    <!-- 2. Daftar & Log Masuk -->
+    <section id="daftar-login" class="card stripe-blue guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-user-plus"></i></div>
+        <div>
+          <h2>2. Pendaftaran Akaun Baharu &amp; Log Masuk</h2>
+          <p>Setiap pegawai perlu menggunakan e-mel rasmi KKM dan menunggu pengesahan SuperAdmin.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3><i class="fa-solid fa-id-card" style="color:var(--blue);"></i> Langkah Mohon ID Baharu</h3>
+          <ol>
+            <li>Pada skrin Log Masuk, klik pautan <strong>Mohon Daftar ID Baru</strong>.</li>
+            <li>Pilih <strong>Fasiliti / PKD</strong> anda. Kotak pratonton tahap akses (Level 1 / 2 / 3) akan muncul secara automatik.</li>
+            <li>Isi <strong>Nama Penuh Pegawai</strong> dan <strong>E-mel Rasmi KKM</strong> (<code>@moh.gov.my</code>).</li>
+            <li>Cipta <strong>ID Pengguna Pilihan</strong> (huruf, nombor, titik atau garis bawah <code>_</code>).</li>
+            <li>Masukkan <strong>Kata Laluan</strong> (minimum <strong>6 aksara</strong>).</li>
+            <li>Taip semula kata laluan yang sama pada ruangan <strong>Sahkan Kata Laluan</strong>.</li>
+            <li>Klik <strong>Hantar Permohonan Akaun</strong>. Tetingkap pengesahan pop-up akan dipaparkan apabila berjaya.</li>
+          </ol>
+        </div>
+        <div>
+          <h3><i class="fa-solid fa-right-to-bracket" style="color:var(--primary-light);"></i> Langkah Log Masuk</h3>
+          <ol>
+            <li>Pastikan akaun anda telah <strong>disahkan oleh SuperAdmin JKWPKL</strong>.</li>
+            <li>Masukkan <strong>ID Pengguna</strong> dan <strong>Kata Laluan</strong>.</li>
+            <li>Klik <strong>Log Masuk</strong> (atau tekan kekunci <code>Enter</code>).</li>
+            <li>Sistem akan terus membuka tab utama mengikut peranan anda.</li>
+          </ol>
+          <div class="callout callout-warn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div><strong>Amaran Kata Laluan:</strong> Jika kata laluan pada kotak pertama dan kotak <em>Sahkan Kata Laluan</em> tidak sepadan, sistem akan memaparkan amaran pop-up dan menghalang penghantaran borang.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Fungsi Asas -->
+    <section id="fungsi-asas" class="card stripe-teal guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div>
+          <h2>3. Semakan Baki, Mohon Stok &amp; Declare Stor Sendiri</h2>
+          <p>Kegunaan harian bagi Klinik Kesihatan, Hospital, dan Admin PKD.</p>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-magnifying-glass" style="color:var(--teal);"></i> A. Semakan Baki Stor</h3>
+      <ul>
+        <li>Gunakan kotak carian untuk mencari mengikut <strong>nama atau kod item</strong> (contoh: <code>HIV</code>, <code>Fail</code>, <code>Buku</code>).</li>
+        <li>Jadual memaparkan baki masa nyata di <strong>Stor Utama (JKWPKL)</strong>, <strong>Luput Terdekat</strong>, serta <strong>Baki Stor PKD</strong> berkaitan.</li>
+        <li>Klik butang <strong>Segar Semula</strong> di bar atas untuk memuat turun baki terkini daripada pelayan.</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-file-signature" style="color:var(--blue);"></i> B. Mohon Stok</h3>
+      <ol>
+        <li>Buka tab <strong>Mohon Stok</strong>.</li>
+        <li>Pilih <strong>Sasaran Stor</strong>: klinik boleh memilih <em>Stor PKD Seliaan</em> atau <em>Stor Utama JKWPKL</em>; PKD dan Hospital memohon daripada <em>Stor Utama JKWPKL</em>.</li>
+        <li>Pilih <strong>Item</strong> dan masukkan <strong>Kuantiti Dimohon</strong> (mesti nombor bulat lebih daripada <code>0</code>).</li>
+        <li>Klik <strong>Hantar Permohonan</strong>. Tetingkap pemakluman pop-up akan mengesahkan status penghantaran.</li>
+        <li>Pantau kelulusan, kuantiti yang diluluskan, dan nama pelulus pada jadual <strong>Rekod Permohonan Stor Anda</strong>.</li>
+      </ol>
+
+      <h3><i class="fa-solid fa-clipboard-check" style="color:var(--orange);"></i> C. Declare (Isytihar) Stor Sendiri</h3>
+      <ol>
+        <li>Buka tab <strong>Declare Stor Sendiri</strong>.</li>
+        <li>Pilih <strong>Item</strong> dan masukkan <strong>Baki Fizikal Semasa</strong> di stor fasiliti anda (masukkan <code>0</code> jika stok habis).</li>
+        <li><em>Pilihan (Opsyenal):</em> Masukkan <strong>No. Batch / Lot</strong> dan <strong>Tarikh Luput</strong> untuk merekodkan tarikh luput sekali gus.</li>
+        <li>Klik <strong>Simpan Baki Stor Fasiliti</strong> dan tunggu pop-up pengesahan berjaya.</li>
+      </ol>
+
+      <div class="callout callout-info">
+        <i class="fa-solid fa-circle-info"></i>
+        <div><strong>Perhatian:</strong> Medan <em>No. Batch</em> dan <em>Tarikh Luput</em> boleh dikosongkan kedua-duanya. Namun jika anda mengisi salah satu, anda <strong>wajib</strong> melengkapkan kedua-duanya sekali sebelum menyimpan.</div>
+      </div>
+    </section>
+
+    <!-- 4. Batch & Tarikh Luput -->
+    <section id="batch-fefo" class="card stripe-orange guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+        <div>
+          <h2>4. Pengurusan No. Batch &amp; Tarikh Luput (FEFO)</h2>
+          <p>Disusun mengikut prinsip <strong>FEFO</strong> (<em>First Expired, First Out</em>) — stok bertarikh luput paling hampir disenaraikan paling atas.</p>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card kpi-expired">
+          <strong>Sudah Luput</strong>
+          <span>Tarikh luput telah lepas</span>
+        </div>
+        <div class="kpi-card kpi-critical">
+          <strong>Kritikal</strong>
+          <span>&le; 30 hari sebelum luput</span>
+        </div>
+        <div class="kpi-card kpi-soon">
+          <strong>Hampir Luput</strong>
+          <span>31 – 90 hari sebelum luput</span>
+        </div>
+        <div class="kpi-card kpi-safe">
+          <strong>Selamat</strong>
+          <span>&gt; 90 hari sebelum luput</span>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-pen-to-square" style="color:var(--orange);"></i> Cara Rekod / Kemas Kini / Padam Batch</h3>
+      <ol>
+        <li>Buka tab <strong>Batch &amp; Tarikh Luput</strong>. Angka amaran pada tab menunjukkan bilangan batch kritikal/luput.</li>
+        <li><em>SuperAdmin sahaja:</em> Pilih dahulu <strong>Stor / Fasiliti</strong> yang ingin direkod atau dikemas kini.</li>
+        <li>Pilih <strong>Item</strong>, taip <strong>No. Batch / Lot</strong> (huruf besar automatik), pilih <strong>Tarikh Luput</strong>, dan masukkan <strong>Kuantiti Batch</strong> (masukkan <code>0</code> jika batch telah habis).</li>
+        <li>Klik <strong>Simpan Batch &amp; Tarikh Luput</strong>. Untuk mengemas kini batch sedia ada, gunakan <strong>No. Batch yang sama</strong> atau tekan butang Edit pada jadual.</li>
+        <li>Gunakan penapis <strong>Cari Item/Batch</strong>, <strong>Status Luput</strong> (termasuk <em>Ada Baki Sahaja</em>), dan <strong>Stor/Fasiliti</strong> untuk semakan pantas.</li>
+      </ol>
+      <div class="callout callout-ok">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div><strong>Tip:</strong> Satu item boleh mempunyai beberapa nombor batch berbeza dengan tarikh luput berlainan. Sentiasa keluarkan atau gunakan batch yang berada di baris paling atas terlebih dahulu.</div>
+      </div>
+    </section>
+
+    <!-- 5. Panduan Admin PKD -->
+    <section id="admin-pkd" class="card stripe-blue guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-hospital-user"></i></div>
+        <div>
+          <h2>5. Panduan Admin PKD (Level 2)</h2>
+          <p>Khusus bagi pentadbir PKTT, PKK, PKLP, PKC, dan PKPJ untuk mengurus klinik di bawah seliaan.</p>
+        </div>
+      </div>
+
+      <ol>
+        <li>Buka tab <strong>Lulus &amp; Pantau Klinik PKD</strong>. Angka pada tab memaparkan jumlah permohonan yang sedang menunggu tindakan.</li>
+        <li>Pada jadual <strong>Kelulusan Permohonan Stok Klinik</strong>, semak <em>Baki Stor PKD Anda</em> berbanding kuantiti dimohon.</li>
+        <li>Laras angka pada lajur <strong>Kuantiti Lulus</strong> jika jumlah yang diluluskan berbeza daripada permohonan.</li>
+        <li>Klik <strong>Lulus</strong> (baki Stor PKD akan ditolak dan baki stok klinik ditambah secara automatik) atau <strong>Tolak</strong> jika tidak berkenaan.</li>
+        <li>Gunakan bahagian <strong>Pemantauan Baki Stok Klinik</strong> dan penapis klinik untuk menyemak baki semasa serta tarikh luput terdekat setiap klinik seliaan.</li>
+        <li>Bahagian bawah memaparkan <strong>Status Semua Permohonan Stok Klinik</strong> bagi rujukan rekod.</li>
+      </ol>
+    </section>
+
+    <!-- 6. Panduan SuperAdmin -->
+    <section id="superadmin" class="card stripe-green guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-crown"></i></div>
+        <div>
+          <h2>6. Panduan SuperAdmin JKWPKL (Level 1)</h2>
+          <p>Kawalan penuh ke atas Stor Utama, semua 28 stor fasiliti, dan kelulusan akaun pegawai.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3><i class="fa-solid fa-dolly" style="color:var(--purple);"></i> Urus &amp; Lulus Stor Utama</h3>
+          <ul>
+            <li>Semak dan proses permohonan daripada PKD, Hospital (HKL &amp; HTA), atau klinik yang memohon terus ke Ibu Pejabat.</li>
+            <li>Laras <strong>Kuantiti Lulus</strong> sebelum menekan Lulus. Baki Stor Utama ditolak dan stok pemohon dikemas kini automatik.</li>
+            <li><strong>Item Masuk (Restock) / Daftar Item Baharu:</strong> Taip Kod Item sedia ada untuk menambah stok (<code>+</code>). Jika Kod Item baharu, ruangan <strong>Nama Item</strong> dan <strong>Unit</strong> wajib diisi. Anda juga boleh memasukkan <em>No. Batch</em> dan <em>Tarikh Luput</em> serentak.</li>
+          </ul>
+        </div>
+        <div>
+          <h3><i class="fa-solid fa-users-gear" style="color:var(--success);"></i> Semua Stor &amp; Kelulusan Akaun</h3>
+          <ul>
+            <li><strong>Semua Stor Fasiliti:</strong> Tapis baki stok mengikut daerah/PKD, Hospital, atau carian nama fasiliti/item di seluruh JKWPKL &amp; Putrajaya.</li>
+            <li><strong>Kelulusan Akaun:</strong> Sahkan pegawai yang memohon ID baharu (semak e-mel KKM, fasiliti, dan tahap akses) sebelum meluluskan atau menolak akaun.</li>
+            <li><strong>Batch &amp; Tarikh Luput:</strong> Boleh menambah, mengedit, atau memadam rekod batch bagi mana-mana stor fasiliti.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Pemasangan PWA -->
+    <section id="pasang-pwa" class="card stripe-teal guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <div>
+          <h2>7. Cara Pasang Aplikasi di Telefon / PC (PWA)</h2>
+          <p>Pasang sistem ke skrin utama telefon atau komputer untuk akses pantas seperti aplikasi asli.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="role-box">
+          <h4><i class="fa-brands fa-android" style="color:#16a34a;"></i> Android (Chrome / Edge)</h4>
+          <ol>
+            <li>Buka laman sistem di Chrome atau Edge.</li>
+            <li>Tekan butang <strong>Pasang Aplikasi</strong> di skrin Log Masuk atau bar atas papan pemuka.</li>
+            <li>Jika prom automatik tidak muncul, tekan menu <strong>&#8942;</strong> di penjuru atas &rarr; <strong>Pasang aplikasi</strong> / <strong>Add to Home screen</strong>.</li>
+          </ol>
+        </div>
+        <div class="role-box">
+          <h4><i class="fa-brands fa-apple" style="color:#0f172a;"></i> iPhone / iPad (Safari)</h4>
+          <ol>
+            <li>Buka laman sistem menggunakan <strong>Safari</strong>.</li>
+            <li>Tekan ikon <strong>Kongsi (Share)</strong> di bar bawah Safari.</li>
+            <li>Pilih <strong>Add to Home Screen</strong> (Tambah ke Skrin Utama) &rarr; tekan <strong>Add</strong>.</li>
+          </ol>
+        </div>
+        <div class="role-box">
+          <h4><i class="fa-solid fa-laptop" style="color:#0284c7;"></i> PC / Laptop (Chrome / Edge)</h4>
+          <ol>
+            <li>Buka laman sistem di Google Chrome atau Microsoft Edge.</li>
+            <li>Klik butang <strong>Pasang Aplikasi</strong> atau ikon <em>Install</em> di hujung kanan bar alamat.</li>
+            <li>Alternatif: menu <strong>&#8942;</strong> &rarr; <strong>Install page as app</strong>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ -->
+    <section id="faq" class="card stripe-purple guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-circle-question"></i></div>
+        <div>
+          <h2>8. Soalan Lazim (FAQ) &amp; Penyelesaian Masalah</h2>
+          <p>Jawapan ringkas bagi isu yang paling kerap berlaku semasa penggunaan sistem.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <strong>Mengapa saya tidak boleh log masuk selepas mendaftar akaun?</strong>
+        <p>Semua akaun baharu berada dalam status menunggu pengesahan. Sila hubungi SuperAdmin JKWPKL untuk meluluskan permohonan akaun anda terlebih dahulu.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Mengapa butang Pasang Aplikasi tidak muncul atau tidak memaparkan prom automatik?</strong>
+        <p>Jika anda sedang membuka sistem terus melalui ikon aplikasi yang telah dipasang (mod <em>standalone</em>), butang tersebut disembunyikan secara automatik. Jika dibuka di pelayar biasa (terutamanya iPhone Safari atau Firefox), tekan butang tersebut untuk melihat langkah pemasangan manual.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Mengapa kemas kini baharu sistem belum kelihatan pada peranti saya?</strong>
+        <p>Tutup semua tab laman sistem dan buka semula sekali. Di komputer, anda boleh menekan <strong>Hard Refresh</strong> (<code>Ctrl + Shift + R</code> di Windows atau <code>Cmd + Shift + R</code> di Mac).</p>
+      </div>
+      <div class="faq-item">
+        <strong>Bolehkah saya merekod baki stok sebagai 0?</strong>
+        <p>Ya. Pada tab <em>Declare Stor Sendiri</em> dan <em>Batch &amp; Tarikh Luput</em>, kuantiti <code>0</code> dibenarkan untuk menandakan stok/batch tersebut telah habis. Namun untuk <em>Mohon Stok</em> dan <em>Item Masuk</em>, kuantiti mestilah nombor bulat lebih daripada <code>0</code>.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Mengapa muncul mesej &ldquo;Sesi Tamat Tempoh&rdquo; atau ralat sambungan pelayan?</strong>
+        <p>Sesi keselamatan mempunyai tempoh tamat. Sila pastikan sambungan internet stabil dan log masuk semula menggunakan ID Pengguna serta kata laluan anda.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Adakah semua tindakan simpan/lulus akan memaparkan pengesahan?</strong>
+        <p>Ya. Setiap aktiviti kemasukan data (daftar akaun, mohon stok, declare stok, tambah stok utama, kelulusan, serta simpan/padam batch) akan memaparkan tetingkap pop-up pemakluman. Anda boleh menekan <strong>Faham / OK</strong>, kekunci <code>Enter</code>, atau <code>Esc</code> untuk menutupnya.</p>
+      </div>
+    </section>
+
+    <!-- 9. Senarai Fasiliti -->
+    <section id="senarai-fasiliti" class="card guide-section">
+      <div class="section-title">
+        <div class="section-icon"><i class="fa-solid fa-hospital"></i></div>
+        <div>
+          <h2>9. Senarai 28 Fasiliti di Bawah Sistem</h2>
+          <p>Ringkasan fasiliti rasmi JKWPKL &amp; Putrajaya mengikut kategori dan daerah.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kategori / PKD</th>
+              <th>Tahap Akses</th>
+              <th>Senarai Fasiliti</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>JKWPKL (Ibu Pejabat)</strong></td>
+              <td>Level 1 (SuperAdmin)</td>
+              <td>JKWPKL (Ibu Pejabat / Stor Utama)</td>
+            </tr>
+            <tr>
+              <td><strong>Hospital</strong></td>
+              <td>Level 3 (Fasiliti)</td>
+              <td>Hospital Kuala Lumpur (HKL), Hospital Tunku Azizah (HTA)</td>
+            </tr>
+            <tr>
+              <td><strong>Pejabat Kesihatan Titiwangsa</strong></td>
+              <td>Level 2 &amp; Level 3</td>
+              <td>PKTT [L2], KK Kuala Lumpur, KK Kg Pandan, KK Dato' Keramat, KK Setapak</td>
+            </tr>
+            <tr>
+              <td><strong>Pejabat Kesihatan Kepong</strong></td>
+              <td>Level 2 &amp; Level 3</td>
+              <td>PKK [L2], KK Jinjang, KK Batu Muda, KK Sentul, KK Segambut</td>
+            </tr>
+            <tr>
+              <td><strong>Pejabat Kesihatan Lembah Pantai</strong></td>
+              <td>Level 2 &amp; Level 3</td>
+              <td>PKLP [L2], KK Tanglin, KK Petaling Bahagia, KK Muhibbah</td>
+            </tr>
+            <tr>
+              <td><strong>Pejabat Kesihatan Cheras</strong></td>
+              <td>Level 2 &amp; Level 3</td>
+              <td>PKC [L2], KK Cheras, KK Cheras Baru, KK Bandar Tun Razak, KK Sungai Besi, KK Salak Selatan</td>
+            </tr>
+            <tr>
+              <td><strong>Pejabat Kesihatan Putrajaya</strong></td>
+              <td>Level 2 &amp; Level 3</td>
+              <td>PKPJ [L2], KK Presint 9, KK Presint 11, KK Presint 14, KK Presint 18</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="bottom-cta">
+      <a href="./index.html" class="btn btn-primary">
+        <i class="fa-solid fa-right-to-bracket"></i> Pergi ke Halaman Log Masuk
+      </a>
+      <button type="button" class="btn btn-secondary" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <i class="fa-solid fa-arrow-up"></i> Kembali ke Atas
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>UNIT HIV/STI/HEPC JKWPKL &amp; PUTRAJAYA</strong></p>
+    <p>&copy; 2025 - 2026 JKWPKL. Semua Hak Cipta Terpelihara. Untuk Kegunaan Dalaman Jabatan Sahaja.</p>
+  </footer>
+
+  <script>
+    function filterGuide() {
+      const q = (document.getElementById('guideSearch').value || '').trim().toLowerCase();
+      const sections = document.querySelectorAll('.guide-section');
+      let shown = 0;
+      sections.forEach((sec) => {
+        const match = !q || sec.textContent.toLowerCase().includes(q);
+        sec.style.display = match ? '' : 'none';
+        if (match) shown += 1;
+      });
+      const emptyEl = document.getElementById('emptySearchMsg');
+      if (emptyEl) {
+        emptyEl.style.display = shown === 0 ? 'block' : 'none';
+      }
+    }
+  </script>
+</body>
+</html>
