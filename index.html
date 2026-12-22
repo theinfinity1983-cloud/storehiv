@@ -9,6 +9,11 @@
   <meta property="og:title" content="Sistem Pengurusan Stok JKWPKL" />
   <meta property="og:description" content="Sistem Pengurusan Stok Unit HIV / STI / Hep C • JKWPKL &amp; Putrajaya." />
   <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#301470" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Stok JKWPKL" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -576,7 +581,6 @@
 
     .hidden { display: none !important; }
 
-    /* Modal Pengesahan Dalaman (Menggantikan window.confirm supaya selamat dalam iframe) */
     .confirm-backdrop {
       position: fixed;
       inset: 0;
@@ -667,13 +671,11 @@
 </head>
 <body>
 
-  <!-- HEADER -->
   <header>
     <h1>Sistem Pengurusan Stok</h1>
     <p>Unit HIV / STI / Hep C • JKWPKL &amp; Putrajaya</p>
   </header>
 
-  <!-- KAPSUL STATUS TERAPUNG -->
   <div class="stats-bar">
     <div class="stat-pill"><i class="fa-solid fa-circle-check" style="color:var(--success);"></i> Status: Aktif</div>
     <div class="stat-pill" id="pillFasiliti"><i class="fa-solid fa-hospital"></i> JKWPKL &amp; Putrajaya</div>
@@ -683,11 +685,9 @@
 
   <div class="container">
 
-    <!-- ================= SKRIN LOG MASUK & PENDAFTARAN ================= -->
     <div id="authSection" class="card auth-card">
       <div id="authMsg" class="msg hidden"></div>
 
-      <!-- Borang Log Masuk -->
       <div id="loginForm">
         <div class="auth-icon-box">
           <i class="fa-solid fa-lock"></i>
@@ -710,7 +710,6 @@
         </p>
       </div>
 
-      <!-- Borang Pendaftaran (Perlu Kelulusan SuperAdmin) -->
       <div id="registerForm" class="hidden">
         <div class="auth-icon-box">
           <i class="fa-solid fa-user-shield"></i>
@@ -793,10 +792,8 @@
       </div>
     </div>
 
-    <!-- ================= SKRIN UTAMA (DASHBOARD MENGIKUT LEVEL) ================= -->
     <div id="appSection" class="hidden">
 
-      <!-- Bar Maklumat Pengguna -->
       <div class="user-bar">
         <div class="user-info">
           <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
@@ -817,7 +814,6 @@
 
       <div id="appMsg" class="msg hidden"></div>
 
-      <!-- Navigasi Tab Dinamik -->
       <div class="nav-tabs">
         <button class="tab-btn active" id="btnTabStor" onclick="switchTab('tabStor', this)">
           <i class="fas fa-boxes-stacked"></i> Semakan Baki Stor
@@ -832,12 +828,10 @@
           <i class="fas fa-calendar-xmark"></i> Batch &amp; Tarikh Luput <span id="badgeAlertLuput" class="count-pill hidden">0</span>
         </button>
 
-        <!-- Tab Khas LEVEL 2: Pejabat Kesihatan Daerah (PKD) -->
         <button class="tab-btn pkd-tab hidden" id="btnTabPKD" onclick="switchTab('tabPKD', this)">
           <i class="fas fa-hospital-user"></i> Lulus &amp; Pantau Klinik PKD <span id="badgePendingPKD" class="count-pill hidden">0</span>
         </button>
 
-        <!-- Tab Khas LEVEL 1: SuperAdmin JKWPKL -->
         <button class="tab-btn admin-tab hidden" id="btnTabSuperStok" onclick="switchTab('tabSuperStok', this)">
           <i class="fas fa-dolly"></i> Urus &amp; Lulus Stor Utama <span id="badgePendingStok" class="count-pill hidden">0</span>
         </button>
@@ -849,7 +843,6 @@
         </button>
       </div>
 
-      <!-- TAB 1: SEMAKAN BAKI STOR UTAMA & STOR PKD -->
       <div id="tabStor" class="card stripe-teal tab-content">
         <div class="section-header">
           <i class="fas fa-warehouse"></i>
@@ -880,7 +873,6 @@
         </div>
       </div>
 
-      <!-- TAB 2: MOHON STOK -->
       <div id="tabMohon" class="tab-content hidden">
         <div class="card stripe-blue">
           <div class="section-header">
@@ -933,7 +925,6 @@
         </div>
       </div>
 
-      <!-- TAB 3: DECLARE BAKI STOR SENDIRI -->
       <div id="tabDeclare" class="tab-content hidden">
         <div class="card stripe-orange">
           <div class="section-header">
@@ -988,7 +979,6 @@
         </div>
       </div>
 
-      <!-- ================= TAB KHAS LEVEL 2: KELULUSAN & PANTAUAN PKD ================= -->
       <div id="tabPKD" class="tab-content hidden">
         <div class="card stripe-purple">
           <div class="section-header">
@@ -1079,7 +1069,6 @@
         </div>
       </div>
 
-      <!-- ================= TAB KHAS LEVEL 1 (A): URUS & LULUS STOR UTAMA ================= -->
       <div id="tabSuperStok" class="tab-content hidden">
         <div class="card stripe-purple">
           <div class="section-header">
@@ -1173,7 +1162,6 @@
         </div>
       </div>
 
-      <!-- ================= TAB KHAS LEVEL 1 (B): SEMUA STOR FASILITI ================= -->
       <div id="tabSuperSemuaStor" class="tab-content hidden">
         <div class="card stripe-teal">
           <div class="section-header">
@@ -1224,7 +1212,6 @@
         </div>
       </div>
 
-      <!-- ================= TAB KHAS LEVEL 1 (C): KELULUSAN AKAUN PENGGUNA ================= -->
       <div id="tabSuperUsers" class="tab-content hidden">
         <div class="card stripe-purple">
           <div class="section-header">
@@ -1272,7 +1259,6 @@
         </div>
       </div>
 
-      <!-- ================= TAB BATCH & TARIKH LUPUT (SEMUA STOR) ================= -->
       <div id="tabBatch" class="tab-content hidden">
         <div class="expiry-grid">
           <div class="expiry-kpi expired">
@@ -1394,7 +1380,6 @@
 
   </div>
 
-  <!-- MODAL PENGESAHAN DALAMAN -->
   <div id="confirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="confirm-box">
       <h3 class="confirm-title" id="confirmTitle">Pengesahan Tindakan</h3>
@@ -1406,7 +1391,6 @@
     </div>
   </div>
 
-  <!-- FOOTER PUTIH TERAPUNG -->
   <footer>
     <div class="footer-card">
       <p class="footer-unit">UNIT HIV/STI/HEPC JKWPKL &amp; PUTRAJAYA</p>
@@ -1416,7 +1400,6 @@
   </footer>
 
   <script>
-    // PENTING: Pastikan URL di bawah adalah URL Deployment Web App bagi fail STORE MASTER anda!
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbweQLcGyfu_FkVBgtfoQy4F9fS0BDLwn6_UOgQf1LHbg7ACHeytBIcAuiiDkOCcVAtHXQ/exec';
 
     let currentUser = null;
@@ -1426,18 +1409,41 @@
     let superStokFasilitiCache = [];
     let batchDataCache = null;
     let senaraiFasilitiCache = [];
+    let memorySessionFallback = null;
+
+    function ambilSesiSelamat() {
+      try {
+        return sessionStorage.getItem('stor_jkwpkl_v3_user');
+      } catch (e) {
+        return memorySessionFallback;
+      }
+    }
+
+    function simpanSesiSelamat(valStr) {
+      memorySessionFallback = valStr;
+      try {
+        sessionStorage.setItem('stor_jkwpkl_v3_user', valStr);
+      } catch (e) {}
+    }
+
+    function padamSesiSelamat() {
+      memorySessionFallback = null;
+      try {
+        sessionStorage.removeItem('stor_jkwpkl_v3_user');
+      } catch (e) {}
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedSession = sessionStorage.getItem('stor_jkwpkl_v3_user');
+      daftarkanDelegasiJadual();
+      const savedSession = ambilSesiSelamat();
       if (savedSession) {
         try {
           currentUser = JSON.parse(savedSession);
           paparDashboardPengguna();
         } catch (e) {
-          sessionStorage.removeItem('stor_jkwpkl_v3_user');
+          padamSesiSelamat();
         }
       }
-      daftarkanDelegasiJadual();
     });
 
     function showConfirmModal(title, text, okBtnClass) {
@@ -1488,7 +1494,7 @@
         textEl.textContent = text;
         cancelBtn.classList.add('hidden');
         okBtn.textContent = 'Faham / OK';
-        okBtn.className = 'btn btn-sm ' + (isOk ? 'btn-in' : 'btn-danger');
+        okBtn.className = 'btn btn-sm ' + (isOk ? 'btn-in' : 'btn-out');
 
         const cleanup = () => {
           modal.classList.add('hidden');
@@ -1582,7 +1588,6 @@
     async function runBackend(actionName, payloadObj, callback, onErrorCallback) {
       const targetMsgId = currentUser ? 'appMsg' : 'authMsg';
 
-      // Mod 1: Di dalam Google Apps Script
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         const runner = google.script.run
           .withSuccessHandler(callback)
@@ -1610,7 +1615,6 @@
         return;
       }
 
-      // Mod 2: GitHub Pages / Neocities melalui REST API doPost
       const cleanUrl = GAS_WEB_APP_URL.replace(/\/a\/macros\/[^/]+\/s\//, '/macros/s/');
 
       try {
@@ -1835,7 +1839,7 @@
         if (!res.success) return showMsg('authMsg', res.message, false);
 
         currentUser = res.user;
-        sessionStorage.setItem('stor_jkwpkl_v3_user', JSON.stringify(currentUser));
+        simpanSesiSelamat(JSON.stringify(currentUser));
         paparDashboardPengguna();
       }, () => {
         btn.disabled = false;
@@ -1943,7 +1947,7 @@
         runBackend('logoutUser', { user: oldUser }, () => {}, () => {});
       }
       currentUser = null;
-      sessionStorage.removeItem('stor_jkwpkl_v3_user');
+      padamSesiSelamat();
       document.getElementById('loginPass').value = '';
       document.getElementById('pillFasiliti').innerHTML = '<i class="fa-solid fa-hospital"></i> JKWPKL &amp; Putrajaya';
       document.getElementById('pillLevel').classList.add('hidden');
@@ -2237,7 +2241,7 @@
         if (data.userInfo) {
           currentUser.pkdCode = data.userInfo.pkdCode || '';
           currentUser.pkdNama = data.userInfo.pkdNama || '';
-          sessionStorage.setItem('stor_jkwpkl_v3_user', JSON.stringify(currentUser));
+          simpanSesiSelamat(JSON.stringify(currentUser));
         }
 
         senaraiStorCache = data.storUtama || [];
