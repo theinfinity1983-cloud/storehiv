@@ -2,16 +2,23 @@
   "name": "Sistem Pengurusan Stok JKWPKL",
   "short_name": "Stok JKWPKL",
   "description": "Unit HIV / STI / Hep C • JKWPKL & Putrajaya",
-  "start_url": "/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#301470",
   "theme_color": "#301470",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
