@@ -779,6 +779,13 @@ function showNoticeModal(title, text, isOk = true) {
     okBtn.textContent = 'Faham / OK';
     okBtn.className = 'btn btn-sm ' + (isOk ? 'btn-in' : 'btn-out');
 
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        cleanup();
+      }
+    };
+
     const cleanup = () => {
       modal.classList.add('hidden');
       cancelBtn.classList.remove('hidden');
@@ -787,13 +794,27 @@ function showNoticeModal(title, text, isOk = true) {
       okBtn.onclick = null;
       cancelBtn.onclick = null;
       modal.onclick = null;
+      document.removeEventListener('keydown', onKeyDown);
       resolve(true);
     };
 
     okBtn.onclick = cleanup;
     modal.onclick = (e) => { if (e.target === modal) cleanup(); };
+    document.addEventListener('keydown', onKeyDown);
     modal.classList.remove('hidden');
+    setTimeout(() => okBtn.focus(), 20);
   });
+}
+
+function notifyAction(msgElId, okTitle, errTitle, resOrMsg, isOkOverride) {
+  const hasObj = resOrMsg && typeof resOrMsg === 'object';
+  const ok = isOkOverride !== undefined ? Boolean(isOkOverride) : Boolean(hasObj && resOrMsg.success);
+  const fallback = ok ? 'Tindakan berjaya disimpan.' : 'Tindakan gagal atau tiada respons sah daripada pelayan. Sila cuba lagi.';
+  const msg = hasObj
+    ? (resOrMsg.message || fallback)
+    : (resOrMsg ? String(resOrMsg) : fallback);
+  showMsg(msgElId, msg, ok);
+  return showNoticeModal(ok ? okTitle : errTitle, msg, ok);
 }
 
 function daftarkanDelegasiJadual() {
@@ -878,6 +899,9 @@ async function runBackend(actionName, payloadObj, callback, onErrorCallback) {
           handleSessionExpired(msg);
         } else {
           showMsg(targetMsgId, 'Ralat Sistem: ' + msg, false);
+          if (actionName !== 'logoutUser') {
+            showNoticeModal('Ralat Sistem', msg, false);
+          }
         }
       });
 
@@ -924,12 +948,17 @@ async function runBackend(actionName, payloadObj, callback, onErrorCallback) {
   } catch (err) {
     if (onErrorCallback) onErrorCallback();
     showMsg(targetMsgId, err.message, false);
+    if (actionName !== 'logoutUser') {
+      showNoticeModal('Ralat Sambungan Pelayan', err.message, false);
+    }
   }
 }
 
 function handleSessionExpired(message) {
+  const msg = message || 'Sesi anda telah tamat tempoh (6 jam). Sila log masuk semula.';
   logout(true);
-  showMsg('authMsg', message || 'Sesi anda telah tamat tempoh (6 jam). Sila log masuk semula.', false);
+  showMsg('authMsg', msg, false);
+  showNoticeModal('Sesi Tamat Tempoh', msg, false);
 }
 
 function escapeHtml(str) {
@@ -1043,13 +1072,13 @@ async function handleRegister() {
   };
 
   if (!data.kodFasiliti || !data.nama || !data.emel || !data.userId || !data.password || !passConfirm) {
-    return showMsg('authMsg', 'Sila pilih fasiliti dan lengkapkan semua maklumat pendaftaran termasuk pengesahan kata laluan.', false);
+    return notifyAction('authMsg', '', 'Maklumat Tidak Lengkap', 'Sila pilih fasiliti dan lengkapkan semua maklumat pendaftaran termasuk pengesahan kata laluan.', false);
   }
   if (!/^[a-z0-9._-]{3,40}$/.test(data.userId)) {
-    return showMsg('authMsg', 'ID Pengguna mesti 3–40 aksara (huruf, nombor, titik, sengkang atau garis bawah sahaja).', false);
+    return notifyAction('authMsg', '', 'ID Pengguna Tidak Sah', 'ID Pengguna mesti 3–40 aksara (huruf, nombor, titik, sengkang atau garis bawah sahaja).', false);
   }
   if (data.password.length < 6) {
-    return showMsg('authMsg', 'Kata laluan mesti sekurang-kurangnya 6 aksara.', false);
+    return notifyAction('authMsg', '', 'Kata Laluan Terlalu Pendek', 'Kata laluan mesti sekurang-kurangnya 6 aksara.', false);
   }
   if (data.password !== passConfirm) {
     semakPadananKataLaluan();
@@ -1084,6 +1113,8 @@ async function handleRegister() {
       document.getElementById('regLevelPreview').classList.add('hidden');
       toggleAuth(false, true);
       await showNoticeModal('Permohonan Akaun Berjaya Dihantar', msg, true);
+    } else {
+      await showNoticeModal('Pendaftaran Akaun Gagal', msg, false);
     }
   }, () => {
     btn.disabled = false;
@@ -1094,7 +1125,9 @@ async function handleRegister() {
 function handleLogin() {
   const userId = document.getElementById('loginId').value.trim();
   const password = document.getElementById('loginPass').value;
-  if (!userId || !password) return showMsg('authMsg', 'Sila masukkan ID Pengguna dan Kata Laluan.', false);
+  if (!userId || !password) {
+    return notifyAction('authMsg', '', 'Maklumat Tidak Lengkap', 'Sila masukkan ID Pengguna dan Kata Laluan.', false);
+  }
 
   const btn = document.getElementById('btnLogin');
   btn.disabled = true;
@@ -1103,7 +1136,9 @@ function handleLogin() {
   runBackend('loginUser', { userId, password }, res => {
     btn.disabled = false;
     btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log Masuk';
-    if (!res.success) return showMsg('authMsg', res.message, false);
+    if (!res || !res.success) {
+      return notifyAction('authMsg', '', 'Log Masuk Gagal', res, false);
+    }
     currentUser = res.user;
     simpanSesiSelamat(JSON.stringify(currentUser));
     paparDashboardPengguna();
@@ -1702,14 +1737,14 @@ function hantarPermohonan() {
   const kodItem = document.getElementById('mohonItem').value;
   const kuantiti = Number(document.getElementById('mohonQty').value);
   if (!kuantiti || !Number.isInteger(kuantiti) || kuantiti <= 0) {
-    return showMsg('appMsg', 'Sila masukkan kuantiti permohonan nombor bulat lebih daripada 0.', false);
+    return notifyAction('appMsg', '', 'Kuantiti Tidak Sah', 'Sila masukkan kuantiti permohonan nombor bulat lebih daripada 0.', false);
   }
   const btn = document.getElementById('btnMohon');
   btn.disabled = true;
   runBackend('submitPermohonan', { user: currentUser, kodItem, kuantiti, kodSasaran }, res => {
     btn.disabled = false;
-    showMsg('appMsg', res.message, res.success);
-    if (res.success) { document.getElementById('mohonQty').value = ''; muatData(); }
+    notifyAction('appMsg', 'Permohonan Stok Berjaya Dihantar', 'Permohonan Stok Gagal', res);
+    if (res && res.success) { document.getElementById('mohonQty').value = ''; muatData(); }
   }, () => { btn.disabled = false; });
 }
 
@@ -1721,17 +1756,17 @@ function hantarDeclare() {
   const tarikhLuput = document.getElementById('declareExpiry').value.trim();
 
   if (qtyVal === '' || isNaN(qtyNum) || !Number.isInteger(qtyNum) || qtyNum < 0) {
-    return showMsg('appMsg', 'Sila masukkan angka baki fizikal nombor bulat (0 atau lebih).', false);
+    return notifyAction('appMsg', '', 'Baki Tidak Sah', 'Sila masukkan angka baki fizikal nombor bulat (0 atau lebih).', false);
   }
   if ((noBatch && !tarikhLuput) || (!noBatch && tarikhLuput)) {
-    return showMsg('appMsg', 'Sila lengkapkan kedua-dua No. Batch dan Tarikh Luput, atau kosongkan kedua-duanya.', false);
+    return notifyAction('appMsg', '', 'Maklumat Batch Tidak Lengkap', 'Sila lengkapkan kedua-dua No. Batch dan Tarikh Luput, atau kosongkan kedua-duanya.', false);
   }
   const btn = document.getElementById('btnDeclare');
   btn.disabled = true;
   runBackend('declareStokFasiliti', { user: currentUser, kodItem, bakiBaharu: qtyNum, noBatch, tarikhLuput }, res => {
     btn.disabled = false;
-    showMsg('appMsg', res.message, res.success);
-    if (res.success) {
+    notifyAction('appMsg', 'Baki Stor Berjaya Disimpan', 'Gagal Mengisytiharkan Baki', res);
+    if (res && res.success) {
       document.getElementById('declareQty').value = '';
       document.getElementById('declareBatch').value = '';
       document.getElementById('declareExpiry').value = '';
@@ -1770,8 +1805,12 @@ function simpanBatch() {
     ? (document.getElementById('batchStor').value || 'STOR_UTAMA')
     : currentUser.kodFasiliti;
 
-  if (!kodItem || !noBatch || !tarikhLuput) return showMsg('appMsg', 'Sila pilih Item, masukkan No. Batch dan Tarikh Luput.', false);
-  if (qtyVal === '' || isNaN(qtyNum) || !Number.isInteger(qtyNum) || qtyNum < 0) return showMsg('appMsg', 'Kuantiti batch mestilah nombor bulat 0 atau lebih.', false);
+  if (!kodItem || !noBatch || !tarikhLuput) {
+    return notifyAction('appMsg', '', 'Maklumat Batch Tidak Lengkap', 'Sila pilih Item, masukkan No. Batch dan Tarikh Luput.', false);
+  }
+  if (qtyVal === '' || isNaN(qtyNum) || !Number.isInteger(qtyNum) || qtyNum < 0) {
+    return notifyAction('appMsg', '', 'Kuantiti Batch Tidak Sah', 'Kuantiti batch mestilah nombor bulat 0 atau lebih.', false);
+  }
 
   const btn = document.getElementById('btnSimpanBatch');
   btn.disabled = true;
@@ -1780,8 +1819,8 @@ function simpanBatch() {
     dataBatch: { kodFasiliti, kodItem, noBatch, tarikhLuput, kuantiti: qtyNum }
   }, res => {
     btn.disabled = false;
-    showMsg('appMsg', res.message, res.success);
-    if (res.success) { resetFormBatch(); muatData(); }
+    notifyAction('appMsg', 'Rekod Batch & Tarikh Luput Disimpan', 'Gagal Menyimpan Batch', res);
+    if (res && res.success) { resetFormBatch(); muatData(); }
   }, () => { btn.disabled = false; });
 }
 
@@ -1790,8 +1829,8 @@ async function padamBatch(kodStor, kodItem, noBatch, btnEl) {
   if (!ok) return;
   btnEl.disabled = true;
   runBackend('padamBatchStok', { user: currentUser, kodFasilitiTarget: kodStor, kodItem, noBatch }, res => {
-    showMsg('appMsg', res.message, res.success);
-    if (!res.success) btnEl.disabled = false;
+    notifyAction('appMsg', 'Rekod Batch Dipadam', 'Gagal Memadam Batch', res);
+    if (!res || !res.success) btnEl.disabled = false;
     muatData();
   }, () => { btnEl.disabled = false; });
 }
@@ -1811,8 +1850,13 @@ async function prosesAkaun(targetUserId, tindakan, btnEl) {
   rowButtons.forEach(b => { b.disabled = true; });
 
   runBackend('prosesAkaunPengguna', { adminUser: currentUser, targetUserId, tindakan }, res => {
-    showMsg('appMsg', res.message, res.success);
-    if (!res.success) rowButtons.forEach(b => { b.disabled = false; });
+    notifyAction(
+      'appMsg',
+      tindakan === 'Aktif' ? 'Akaun Berjaya Diluluskan' : 'Pendaftaran Akaun Ditolak',
+      'Tindakan Akaun Gagal',
+      res
+    );
+    if (!res || !res.success) rowButtons.forEach(b => { b.disabled = false; });
     muatData();
   }, () => { rowButtons.forEach(b => { b.disabled = false; }); });
 }
@@ -1825,8 +1869,12 @@ async function prosesMohon(idMohon, tindakan, qtyMohonAsal, btnEl) {
   if (tindakan === 'Diluluskan') {
     const inputEl = document.getElementById('qtyLulus_' + idMohon);
     qtyLulus = Number(inputEl.value);
-    if (!qtyLulus || !Number.isInteger(qtyLulus) || qtyLulus <= 0) return showMsg('appMsg', 'Kuantiti lulus mesti nombor bulat sekurang-kurangnya 1.', false);
-    if (qtyLulus > qtyMohonAsal) return showMsg('appMsg', 'Kuantiti lulus tidak boleh melebihi jumlah dimohon.', false);
+    if (!qtyLulus || !Number.isInteger(qtyLulus) || qtyLulus <= 0) {
+      return notifyAction('appMsg', '', 'Kuantiti Lulus Tidak Sah', 'Kuantiti lulus mesti nombor bulat sekurang-kurangnya 1.', false);
+    }
+    if (qtyLulus > qtyMohonAsal) {
+      return notifyAction('appMsg', '', 'Kuantiti Lulus Melebihi Permohonan', 'Kuantiti lulus tidak boleh melebihi jumlah dimohon.', false);
+    }
     const notaSepara = qtyLulus < qtyMohonAsal ? ' (KELULUSAN SEPARA daripada ' + qtyMohonAsal + ' dimohon)' : '';
     mesejSah = 'Sahkan kelulusan ' + qtyLulus + ' unit untuk ' + idMohon + notaSepara + '? Baki akan ditolak daripada ' + namaStorPelulus + ' dan dikreditkan ke stor pemohon.';
   } else {
@@ -1844,8 +1892,13 @@ async function prosesMohon(idMohon, tindakan, qtyMohonAsal, btnEl) {
   rowButtons.forEach(b => { b.disabled = true; });
 
   runBackend('prosesPermohonanAdmin', { adminUser: currentUser, idMohon, tindakan, kuantitiLulusInput: qtyLulus }, res => {
-    showMsg('appMsg', res.message, res.success);
-    if (!res.success) rowButtons.forEach(b => { b.disabled = false; });
+    notifyAction(
+      'appMsg',
+      tindakan === 'Diluluskan' ? 'Permohonan Stok Diluluskan' : 'Permohonan Stok Ditolak',
+      'Gagal Memproses Permohonan',
+      res
+    );
+    if (!res || !res.success) rowButtons.forEach(b => { b.disabled = false; });
     muatData();
   }, () => { rowButtons.forEach(b => { b.disabled = false; }); });
 }
@@ -1855,8 +1908,12 @@ function hantarTambahStokAdmin() {
   const noBatch = document.getElementById('admBatch').value.trim().toUpperCase();
   const tarikhLuput = document.getElementById('admExpiry').value.trim();
 
-  if (!qtyNum || !Number.isInteger(qtyNum) || qtyNum <= 0) return showMsg('appMsg', 'Kuantiti masuk mestilah nombor bulat lebih daripada 0.', false);
-  if ((noBatch && !tarikhLuput) || (!noBatch && tarikhLuput)) return showMsg('appMsg', 'Sila lengkapkan kedua-dua No. Batch dan Tarikh Luput, atau kosongkan kedua-duanya.', false);
+  if (!qtyNum || !Number.isInteger(qtyNum) || qtyNum <= 0) {
+    return notifyAction('appMsg', '', 'Kuantiti Masuk Tidak Sah', 'Kuantiti masuk mestilah nombor bulat lebih daripada 0.', false);
+  }
+  if ((noBatch && !tarikhLuput) || (!noBatch && tarikhLuput)) {
+    return notifyAction('appMsg', '', 'Maklumat Batch Tidak Lengkap', 'Sila lengkapkan kedua-dua No. Batch dan Tarikh Luput, atau kosongkan kedua-duanya.', false);
+  }
 
   const dataItem = {
     kod: document.getElementById('admKod').value,
@@ -1870,8 +1927,8 @@ function hantarTambahStokAdmin() {
   btn.disabled = true;
   runBackend('tambahStokStorUtama', { adminUser: currentUser, dataItem }, res => {
     btn.disabled = false;
-    showMsg('appMsg', res.message, res.success);
-    if (res.success) {
+    notifyAction('appMsg', 'Stok Stor Utama Berjaya Dikemas Kini', 'Gagal Menambah Stok', res);
+    if (res && res.success) {
       document.getElementById('admKod').value = '';
       document.getElementById('admQty').value = '';
       document.getElementById('admNama').value = '';
