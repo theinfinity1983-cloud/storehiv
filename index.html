@@ -705,6 +705,9 @@
           <i class="fa-solid fa-right-to-bracket"></i> Log Masuk
         </button>
 
+        <button type="button" class="btn btn-neutral btn-block hidden" id="btnInstallPwa" onclick="pasangPwa()">
+        <i class="fa-solid fa-download"></i> Pasang Aplikasi di Telefon / PC
+        </button>
         <p class="auth-link">
           Belum mempunyai akaun fasiliti? <a href="#" onclick="toggleAuth(true); return false;">Mohon Daftar ID Baru</a>
         </p>
@@ -2715,6 +2718,29 @@
         }
       }, () => { btn.disabled = false; });
     }
+    let deferredPwaPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.classList.remove('hidden');
+});
+
+async function pasangPwa() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  const btn = document.getElementById('btnInstallPwa');
+  if (btn) btn.classList.add('hidden');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
   </script>
 </body>
 </html>
