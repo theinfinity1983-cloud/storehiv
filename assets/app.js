@@ -36,6 +36,10 @@ const APP_SHELL_HTML = `
           <i class="fa-solid fa-download"></i> Pasang Aplikasi di Telefon / PC
         </button>
 
+        <a href="./panduan.html" class="btn btn-neutral btn-block" style="text-decoration:none; margin-top:8px;">
+          <i class="fa-solid fa-book-open"></i> Panduan Pengguna Sistem
+        </a>
+
         <p class="auth-link">
           Belum mempunyai akaun fasiliti? <a href="#" onclick="toggleAuth(true); return false;">Mohon Daftar ID Baru</a>
         </p>
@@ -131,6 +135,9 @@ const APP_SHELL_HTML = `
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="./panduan.html" class="btn btn-neutral btn-sm" style="text-decoration:none;">
+            <i class="fa-solid fa-book-open"></i> Panduan
+          </a>
           <button type="button" class="btn btn-neutral btn-sm hidden" id="btnInstallPwaDash" onclick="pasangPwa()">
             <i class="fa-solid fa-download"></i> Pasang Aplikasi
           </button>
