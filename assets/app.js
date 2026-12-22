@@ -131,6 +131,9 @@ const APP_SHELL_HTML = `
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-neutral btn-sm hidden" id="btnInstallPwaDash" onclick="pasangPwa()">
+            <i class="fa-solid fa-download"></i> Pasang Aplikasi
+          </button>
           <button class="btn btn-default btn-sm" id="btnRefresh" onclick="muatData()">
             <i class="fa-solid fa-arrows-rotate"></i> Segar Semula
           </button>
@@ -775,6 +778,7 @@ function showNoticeModal(title, text, isOk = true) {
       : '<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger); font-size:1.25rem;"></i>';
     titleEl.innerHTML = iconHtml + ' <span>' + escapeHtml(title) + '</span>';
     textEl.textContent = text;
+    textEl.style.whiteSpace = 'pre-line';
     cancelBtn.classList.add('hidden');
     okBtn.textContent = 'Faham / OK';
     okBtn.className = 'btn btn-sm ' + (isOk ? 'btn-in' : 'btn-out');
@@ -791,6 +795,7 @@ function showNoticeModal(title, text, isOk = true) {
       cancelBtn.classList.remove('hidden');
       okBtn.textContent = 'Sahkan';
       box.className = 'confirm-box';
+      textEl.style.whiteSpace = '';
       okBtn.onclick = null;
       cancelBtn.onclick = null;
       modal.onclick = null;
@@ -1940,13 +1945,59 @@ function hantarTambahStokAdmin() {
   }, () => { btn.disabled = false; });
 }
 
+function isPwaStandalone() {
+  try {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      (window.matchMedia && window.matchMedia('(display-mode: window-controls-overlay)').matches) ||
+      window.navigator.standalone === true
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+function isIOSDevice() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  return /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function setButangInstallVisible(show) {
+  const ids = ['btnInstallPwa', 'btnInstallPwaDash'];
+  ids.forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('hidden', !show);
+  });
+}
+
+function kemaskiniButangInstallPwa() {
+  setButangInstallVisible(!isPwaStandalone());
+}
+
 async function pasangPwa() {
-  if (!deferredPwaPrompt) return;
-  deferredPwaPrompt.prompt();
-  await deferredPwaPrompt.userChoice;
-  deferredPwaPrompt = null;
-  const btn = document.getElementById('btnInstallPwa');
-  if (btn) btn.classList.add('hidden');
+  if (isPwaStandalone()) {
+    setButangInstallVisible(false);
+    return showNoticeModal('Aplikasi Telah Dipasang', 'Anda sedang membuka sistem ini melalui aplikasi yang telah dipasang.', true);
+  }
+
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    const choice = await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+      setButangInstallVisible(false);
+      await showNoticeModal('Aplikasi Sedang Dipasang', 'Ikon Sistem Pengurusan Stok sedang ditambah ke skrin utama peranti anda.', true);
+    } else {
+      kemaskiniButangInstallPwa();
+    }
+    return;
+  }
+
+  const panduan = isIOSDevice()
+    ? 'Untuk memasang pada iPhone / iPad (Safari):\n\n1. Tekan butang Kongsi (Share — ikon kotak dengan anak panah ke atas).\n2. Tatal ke bawah dan pilih "Add to Home Screen" (Tambah ke Skrin Utama).\n3. Tekan "Add" di penjuru kanan atas.'
+    : 'Prom pemasangan automatik tidak dicetuskan oleh pelayar ini buat masa sekarang (contoh: pelayar bukan Chrome/Edge, prom pernah ditutup, atau aplikasi sudah dipasang).\n\nCara pasang secara manual:\n1. Android (Chrome / Edge): Tekan menu ⋮ di penjuru atas → pilih "Pasang aplikasi" atau "Add to Home screen".\n2. PC / Laptop (Chrome / Edge): Klik ikon Pasang/Install di bahagian kanan bar alamat, atau menu ⋮ → "Install page as app".\n3. Jika ikon sudah ada pada telefon/PC, semak skrin utama atau laci aplikasi anda.';
+
+  await showNoticeModal('Cara Pasang Aplikasi (PWA)', panduan, true);
 }
 
 Object.assign(window, {
@@ -1976,11 +2027,7 @@ function mountApp() {
   if (!root) return;
   root.innerHTML = APP_SHELL_HTML;
   daftarkanDelegasiJadual();
-
-  if (deferredPwaPrompt) {
-    const btn = document.getElementById('btnInstallPwa');
-    if (btn) btn.classList.remove('hidden');
-  }
+  kemaskiniButangInstallPwa();
 
   const savedSession = ambilSesiSelamat();
   if (savedSession) {
@@ -1996,9 +2043,20 @@ function mountApp() {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPwaPrompt = e;
-  const btn = document.getElementById('btnInstallPwa');
-  if (btn) btn.classList.remove('hidden');
+  kemaskiniButangInstallPwa();
 });
+
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  setButangInstallVisible(false);
+});
+
+if (window.matchMedia) {
+  const mqStandalone = window.matchMedia('(display-mode: standalone)');
+  if (typeof mqStandalone.addEventListener === 'function') {
+    mqStandalone.addEventListener('change', kemaskiniButangInstallPwa);
+  }
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
