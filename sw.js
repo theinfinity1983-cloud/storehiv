@@ -2,6 +2,7 @@ const CACHE_NAME = 'stok-jkwpkl-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './panduan.html',
   './assets/app.css',
   './assets/app.js',
   './manifest.webmanifest',
