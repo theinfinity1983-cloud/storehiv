@@ -189,6 +189,9 @@ const APP_SHELL_HTML = `
         <button class="tab-btn" id="btnTabBatch" onclick="switchTab('tabBatch', this)">
           <i class="fas fa-calendar-xmark"></i> Batch &amp; Tarikh Luput <span id="badgeAlertLuput" class="count-pill hidden">0</span>
         </button>
+        <button class="tab-btn" id="btnTabKadPetak" onclick="switchTab('tabKadPetak', this)">
+          <i class="fas fa-print"></i> Kad Petak (KEW.PS-4)
+        </button>
         <button class="tab-btn pkd-tab hidden" id="btnTabPKD" onclick="switchTab('tabPKD', this)">
           <i class="fas fa-hospital-user"></i> Lulus &amp; Pantau Klinik PKD <span id="badgePendingPKD" class="count-pill hidden">0</span>
         </button>
@@ -715,6 +718,73 @@ const APP_SHELL_HTML = `
           </div>
         </div>
       </div>
+
+      <div id="tabKadPetak" class="tab-content hidden">
+        <div class="card stripe-purple kp-controls-card">
+          <div class="section-header">
+            <i class="fas fa-file-lines"></i>
+            <div>
+              <h3>Cetakan Kad Petak Rasmi (KEW.PS-4)</h3>
+              <p class="subtitle">Tatacara Pengurusan Stor 53 &mdash; Pratonton dan cetak rekod transaksi keluar-masuk stok mengikut saiz A4 / PDF</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="kpStor">Pilih Stor / Fasiliti</label>
+              <select id="kpStor" onchange="kemaskiniLokasiDefaultKadPetak()"></select>
+            </div>
+            <div>
+              <label for="kpItem">Pilih Item (Nombor Kod)</label>
+              <select id="kpItem"></select>
+            </div>
+            <div>
+              <label for="kpTarikhMula">Tarikh Mula <span class="optional-tag">(Pilihan)</span></label>
+              <input type="date" id="kpTarikhMula">
+            </div>
+            <div>
+              <label for="kpTarikhTamat">Tarikh Tamat <span class="optional-tag">(Pilihan)</span></label>
+              <input type="date" id="kpTarikhTamat">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label for="kpNoKad">No. Kad <span class="optional-tag">(Pilihan Cetakan)</span></label>
+              <input type="text" id="kpNoKad" placeholder="Contoh: JKWPKL/ITM-001/1" oninput="renderKadPetakDariCache()">
+            </div>
+            <div>
+              <label for="kpRujKawalan">Ruj. Kawalan Stok <span class="optional-tag">(Pilihan Cetakan)</span></label>
+              <input type="text" id="kpRujKawalan" placeholder="Contoh: KKM/JKWPKL/HIV/01" oninput="renderKadPetakDariCache()">
+            </div>
+            <div>
+              <label for="kpKumpulan">Kumpulan Stok <span class="optional-tag">(Pilihan Cetakan)</span></label>
+              <input type="text" id="kpKumpulan" value="Non-Drug (HIV/STI/Hep C)" oninput="renderKadPetakDariCache()">
+            </div>
+            <div>
+              <label for="kpLokasi">Lokasi Stok <span class="optional-tag">(Pilihan Cetakan)</span></label>
+              <input type="text" id="kpLokasi" placeholder="Contoh: Stor Non Drug KKT" oninput="renderKadPetakDariCache()">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btnJanaKadPetak" onclick="muatKadPetak()">
+              <i class="fa-solid fa-magnifying-glass"></i> Jana Kad Petak
+            </button>
+            <button type="button" class="btn btn-in" id="btnCetakKadPetak" onclick="cetakKadPetak()">
+              <i class="fa-solid fa-print"></i> Cetak / Simpan PDF (A4)
+            </button>
+          </div>
+          <div id="kpSourceNote" class="info-hint hidden" style="margin-top:12px;"></div>
+        </div>
+
+        <div id="kadPetakPreviewArea">
+          <div class="card kp-empty-card" style="text-align:center; color:#64748b; padding:34px 20px;">
+            <i class="fa-solid fa-file-invoice" style="font-size:2rem; color:#94a3b8; margin-bottom:10px; display:block;"></i>
+            Pilih <strong>Stor / Fasiliti</strong> dan <strong>Item</strong> di atas, kemudian klik <strong>Jana Kad Petak</strong> untuk memaparkan borang rasmi <strong>KEW.PS-4</strong>.
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -769,6 +839,8 @@ let pkdDataCache = null;
 let superStokFasilitiCache = [];
 let batchDataCache = null;
 let senaraiFasilitiCache = [];
+let senaraiStorKadPetakCache = [];
+let kadPetakDataCache = null;
 let memorySessionFallback = null;
 let deferredPwaPrompt = null;
 
@@ -978,6 +1050,7 @@ async function runBackend(actionName, payloadObj, callback, onErrorCallback) {
     else if (actionName === 'prosesAkaunPengguna') runner.prosesAkaunPengguna(payloadObj.adminUser, payloadObj.targetUserId, payloadObj.tindakan);
     else if (actionName === 'forgotPassword') runner.forgotPassword(payloadObj.identifier);
     else if (actionName === 'changePassword') runner.changePassword(payloadObj.user, payloadObj.currentPassword, payloadObj.newPassword);
+    else if (actionName === 'getKadPetakData') runner.getKadPetakData(payloadObj.user, payloadObj.filter);
     return;
   }
 
@@ -1714,10 +1787,20 @@ function muatData() {
     bakiStorPKDMapCache = data.bakiStorPKDMap || null;
     batchDataCache = data.batchData || null;
     senaraiFasilitiCache = (data.superAdminData && data.superAdminData.senaraiFasiliti) || [];
+    if (currentUser && currentUser.role === 'SuperAdmin') {
+      senaraiStorKadPetakCache = senaraiFasilitiCache.slice();
+    } else if (currentUser && currentUser.role === 'AdminPKD' && data.pkdData && Array.isArray(data.pkdData.senaraiFasiliti)) {
+      senaraiStorKadPetakCache = data.pkdData.senaraiFasiliti.slice();
+    } else if (currentUser) {
+      senaraiStorKadPetakCache = [{ kod: currentUser.kodFasiliti, nama: currentUser.fasiliti, daerah: currentUser.daerah }];
+    } else {
+      senaraiStorKadPetakCache = [];
+    }
 
     tapisJadualStor();
     sediakanPilihanSasaranMohon();
     sediakanDropdownBatch();
+    sediakanDropdownKadPetak();
     renderJadualBatch();
 
     const selDeclare = document.getElementById('declareItem');
@@ -2200,6 +2283,348 @@ async function pasangPwa() {
   await showNoticeModal('Cara Pasang Aplikasi (PWA)', panduan, true);
 }
 
+function injectKadPetakStyles() {
+  if (document.getElementById('kpPrintStyles')) return;
+  const style = document.createElement('style');
+  style.id = 'kpPrintStyles';
+  style.textContent = `
+    .kp-sheet-wrap { overflow-x: auto; padding-bottom: 12px; }
+    .kp-sheet {
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto 20px;
+      padding: 20px 24px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .kp-sheet * { font-family: Arial, Helvetica, sans-serif !important; }
+    .kp-top-right { text-align: right; font-weight: 700; font-size: 11px; }
+    .kp-top-right .kp-form-code { font-size: 12px; letter-spacing: 0.3px; }
+    .kp-title { text-align: center; font-weight: 700; font-size: 15px; margin: 2px 0 1px; letter-spacing: 0.6px; }
+    .kp-subtitle { text-align: center; font-size: 11px; font-style: italic; margin-bottom: 10px; }
+    .kp-meta-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; }
+    .kp-meta-table td { padding: 3px 5px; border: none; vertical-align: bottom; color: #000000; }
+    .kp-meta-val { border-bottom: 1px solid #000000 !important; font-weight: 700; }
+    .kp-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.5px solid #000000; font-size: 10.5px; }
+    .kp-table th, .kp-table td {
+      border: 1px solid #000000;
+      padding: 4px 5px;
+      color: #000000;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    .kp-table th { background: #f1f5f9 !important; font-weight: 700; text-align: center; font-size: 10px; }
+    .kp-table td.kp-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .kp-table td.kp-center { text-align: center; }
+    .kp-table tr.kp-blank-row td { height: 22px; }
+    .kp-table tr.kp-carry-row td { font-weight: 700; background: #f8fafc !important; }
+    .kp-table tr.kp-total-row td { font-weight: 700; background: #f1f5f9 !important; }
+    .kp-page-info { text-align: right; font-size: 9.5px; color: #475569; margin-top: 6px; }
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      body { background: #ffffff !important; background-image: none !important; }
+      header, .stats-bar, .user-bar, #appMsg, .nav-tabs, footer,
+      .kp-controls-card, .kp-empty-card, #confirmModal, #changePassModal, #authSection {
+        display: none !important;
+      }
+      .container, #appSection, #tabKadPetak, #kadPetakPreviewArea, .kp-sheet-wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #tabKadPetak { display: block !important; }
+      .kp-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .kp-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .kp-table th, .kp-table tr.kp-carry-row td, .kp-table tr.kp-total-row td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .kp-table tr.kp-blank-row td { height: 24px; }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function sediakanDropdownKadPetak() {
+  const selStor = document.getElementById('kpStor');
+  const selItem = document.getElementById('kpItem');
+  if (!selStor || !selItem) return;
+
+  const storSemasa = selStor.value;
+  selStor.innerHTML = senaraiStorKadPetakCache.map(f =>
+    `<option value="${escapeHtml(f.kod)}">${escapeHtml(f.nama)}${f.daerah ? ' (' + escapeHtml(f.daerah) + ')' : ''}</option>`
+  ).join('');
+  if (storSemasa && senaraiStorKadPetakCache.some(f => f.kod === storSemasa)) {
+    selStor.value = storSemasa;
+  }
+  selStor.disabled = senaraiStorKadPetakCache.length <= 1;
+
+  const itemSemasa = selItem.value;
+  selItem.innerHTML = senaraiStorCache.map(item =>
+    `<option value="${escapeHtml(item.kod)}">${escapeHtml(item.kod)} - ${escapeHtml(item.nama)} (${escapeHtml(item.unit)})</option>`
+  ).join('');
+  if (itemSemasa && senaraiStorCache.some(i => i.kod === itemSemasa)) {
+    selItem.value = itemSemasa;
+  }
+
+  kemaskiniLokasiDefaultKadPetak();
+}
+
+function kemaskiniLokasiDefaultKadPetak() {
+  const selStor = document.getElementById('kpStor');
+  const lokasiEl = document.getElementById('kpLokasi');
+  if (!selStor || !lokasiEl) return;
+  const found = senaraiStorKadPetakCache.find(f => f.kod === selStor.value);
+  if (found && (!lokasiEl.value || lokasiEl.dataset.autoFilled === '1')) {
+    lokasiEl.value = found.nama;
+    lokasiEl.dataset.autoFilled = '1';
+  }
+  if (kadPetakDataCache && kadPetakDataCache.meta && kadPetakDataCache.meta.kodFasiliti !== selStor.value) {
+    renderKadPetakDariCache();
+  }
+}
+
+function muatKadPetak() {
+  const selStor = document.getElementById('kpStor');
+  const selItem = document.getElementById('kpItem');
+  const mulaEl = document.getElementById('kpTarikhMula');
+  const tamatEl = document.getElementById('kpTarikhTamat');
+  const kodFasiliti = selStor ? selStor.value : '';
+  const kodItem = selItem ? selItem.value : '';
+  const tarikhMula = mulaEl ? mulaEl.value : '';
+  const tarikhTamat = tamatEl ? tamatEl.value : '';
+
+  if (!kodItem) {
+    return notifyAction('appMsg', '', 'Item Belum Dipilih', 'Sila pilih satu item rasmi untuk menjana Kad Petak KEW.PS-4.', false);
+  }
+  if (tarikhMula && tarikhTamat && tarikhMula > tarikhTamat) {
+    return notifyAction('appMsg', '', 'Julat Tarikh Tidak Sah', 'Tarikh Mula tidak boleh melebihi Tarikh Tamat.', false);
+  }
+
+  const btn = document.getElementById('btnJanaKadPetak');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menjana...';
+
+  runBackend('getKadPetakData', { user: currentUser, filter: { kodFasiliti, kodItem, tarikhMula, tarikhTamat } }, res => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Jana Kad Petak';
+
+    if (!res || !res.success) {
+      return notifyAction('appMsg', '', 'Gagal Menjana Kad Petak', res, false);
+    }
+
+    kadPetakDataCache = res;
+    const lokasiEl = document.getElementById('kpLokasi');
+    if (lokasiEl && (!lokasiEl.value || lokasiEl.dataset.autoFilled === '1')) {
+      lokasiEl.value = res.meta.namaFasiliti || '';
+      lokasiEl.dataset.autoFilled = '1';
+    }
+    const noKadEl = document.getElementById('kpNoKad');
+    if (noKadEl && !noKadEl.value) {
+      noKadEl.placeholder = (res.meta.kodFasiliti || 'STOR') + '/' + (res.meta.kodItem || 'ITM') + '/1';
+    }
+
+    const noteEl = document.getElementById('kpSourceNote');
+    if (noteEl) {
+      noteEl.classList.remove('hidden');
+      if (res.meta.sumberData === 'LogKadPetak') {
+        noteEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Data transaksi rasmi daripada tab <strong>LogKadPetak</strong> (' + res.rows.length + ' transaksi dalam tempoh dipilih).';
+      } else if (res.meta.sumberData === 'LogStorUtama') {
+        noteEl.innerHTML = '<i class="fa-solid fa-circle-info"></i> Menggunakan sandaran sejarah daripada <strong>LogStorUtama</strong> kerana rekod <strong>LogKadPetak</strong> bagi item ini belum wujud lagi (' + res.rows.length + ' transaksi).';
+      } else {
+        noteEl.innerHTML = '<i class="fa-solid fa-circle-info"></i> Belum ada rekod keluar-masuk dalam <strong>LogKadPetak</strong>. Baki semasa stor (' + Number(res.meta.bakiSemasaStor || 0) + ') dipaparkan sebagai <em>Baki dibawa ke hadapan</em>.';
+      }
+    }
+
+    renderKadPetakDariCache();
+  }, () => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Jana Kad Petak';
+  });
+}
+
+function renderKadPetakDariCache() {
+  const container = document.getElementById('kadPetakPreviewArea');
+  if (!container || !kadPetakDataCache || !kadPetakDataCache.meta) return;
+
+  injectKadPetakStyles();
+
+  const meta = kadPetakDataCache.meta;
+  const allRows = Array.isArray(kadPetakDataCache.rows) ? kadPetakDataCache.rows : [];
+  const ROWS_PER_PAGE = 25;
+
+  const noKad = (document.getElementById('kpNoKad')?.value || '').trim();
+  const rujKawalan = (document.getElementById('kpRujKawalan')?.value || '').trim();
+  const kumpulanStok = (document.getElementById('kpKumpulan')?.value || '').trim() || meta.kumpulanStok || '';
+  const lokasiEl = document.getElementById('kpLokasi');
+  if (lokasiEl && document.activeElement === lokasiEl) {
+    lokasiEl.dataset.autoFilled = '0';
+  }
+  const lokasiStok = (lokasiEl?.value || '').trim() || meta.namaFasiliti || '';
+
+  const chunks = [];
+  if (allRows.length === 0) {
+    chunks.push([]);
+  } else {
+    for (let i = 0; i < allRows.length; i += ROWS_PER_PAGE) {
+      chunks.push(allRows.slice(i, i + ROWS_PER_PAGE));
+    }
+  }
+
+  let runningOpening = Number(meta.bakiBawaKeHadapan) || 0;
+  const totalPages = chunks.length;
+
+  const sheetsHtml = chunks.map((pageRows, pageIdx) => {
+    const pageTerima = pageRows.reduce((s, r) => s + (Number(r.terima) || 0), 0);
+    const pageKeluar = pageRows.reduce((s, r) => s + (Number(r.keluar) || 0), 0);
+    const pageClosing = pageRows.length > 0 ? (Number(pageRows[pageRows.length - 1].baki) || 0) : runningOpening;
+
+    const filledRowsHtml = pageRows.map(r => `
+      <tr>
+        <td class="kp-center">${Number(r.bil)}</td>
+        <td class="kp-center">${escapeHtml(r.tarikhPaparan)}</td>
+        <td>${escapeHtml(r.noRujukan)}</td>
+        <td class="kp-num">${r.terima > 0 ? Number(r.terima) : ''}</td>
+        <td class="kp-num">${r.hargaSeunit ? escapeHtml(r.hargaSeunit) : ''}</td>
+        <td class="kp-num">${r.keluar > 0 ? Number(r.keluar) : ''}</td>
+        <td class="kp-num"><strong>${Number(r.baki)}</strong></td>
+        <td>${escapeHtml(r.pegawaiStor)}</td>
+      </tr>
+    `).join('');
+
+    const blanksCount = Math.max(0, ROWS_PER_PAGE - pageRows.length);
+    const blankRowsHtml = Array.from({ length: blanksCount }).map(() => `
+      <tr class="kp-blank-row">
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+    `).join('');
+
+    const currentOpening = runningOpening;
+    runningOpening = pageClosing;
+
+    const rangeLabel = (meta.tarikhMula || meta.tarikhTamat)
+      ? `Tempoh: ${meta.tarikhMula || 'Awal'} hingga ${meta.tarikhTamat || 'Terkini'} • `
+      : '';
+
+    return `
+      <div class="kp-sheet">
+        <div class="kp-top-right">
+          <div class="kp-form-code">KEW. PS-4</div>
+          <div>No. Kad: ${escapeHtml(noKad || '________________')}</div>
+        </div>
+        <div class="kp-title">KAD PETAK</div>
+        <div class="kp-subtitle">(Tatacara Pengurusan Stor 53)</div>
+
+        <table class="kp-meta-table">
+          <tr>
+            <td style="width:18%;">Ruj. Kawalan Stok:</td>
+            <td class="kp-meta-val" style="width:32%;">${escapeHtml(rujKawalan || ' ')}</td>
+            <td style="width:16%; padding-left:14px;">Nombor Kod:</td>
+            <td class="kp-meta-val" style="width:34%;">${escapeHtml(meta.kodItem)}</td>
+          </tr>
+          <tr>
+            <td>Perihal Stok:</td>
+            <td class="kp-meta-val" colspan="3">${escapeHtml(meta.namaItem)}${meta.unit ? ' (' + escapeHtml(meta.unit) + ')' : ''}</td>
+          </tr>
+          <tr>
+            <td>Kumpulan Stok:</td>
+            <td class="kp-meta-val">${escapeHtml(kumpulanStok)}</td>
+            <td style="padding-left:14px;">Lokasi Stok:</td>
+            <td class="kp-meta-val">${escapeHtml(lokasiStok)}</td>
+          </tr>
+        </table>
+
+        <table class="kp-table">
+          <colgroup>
+            <col style="width:6%;">
+            <col style="width:12%;">
+            <col style="width:24%;">
+            <col style="width:9%;">
+            <col style="width:11%;">
+            <col style="width:9%;">
+            <col style="width:10%;">
+            <col style="width:19%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowspan="2">Bil.</th>
+              <th rowspan="2">Tarikh:</th>
+              <th rowspan="2">No. Ruj BTB atau No. Ruj. BPPS</th>
+              <th colspan="4">Kuantiti</th>
+              <th rowspan="2">Pegawai Stor</th>
+            </tr>
+            <tr>
+              <th>Terima</th>
+              <th>Seunit (RM)</th>
+              <th>Keluar</th>
+              <th>Baki</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="kp-carry-row">
+              <td></td>
+              <td></td>
+              <td>Baki dibawa ke hadapan</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td class="kp-num">${Number(currentOpening)}</td>
+              <td></td>
+            </tr>
+            ${filledRowsHtml}
+            ${blankRowsHtml}
+            <tr class="kp-total-row">
+              <td colspan="3" style="text-align:right;">JUMLAH TERIMA=</td>
+              <td class="kp-num">${Number(pageTerima)}</td>
+              <td colspan="1" style="text-align:right; font-size:9.5px;">JUMLAH KELUAR=</td>
+              <td class="kp-num">${Number(pageKeluar)}</td>
+              <td class="kp-num">${Number(pageClosing)}</td>
+              <td></td>
+            </tr>
+            <tr class="kp-carry-row">
+              <td></td>
+              <td colspan="5">Baki dipindahkan ke hadapan</td>
+              <td class="kp-num">${Number(pageClosing)}</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="kp-page-info">${escapeHtml(rangeLabel)}Helaian ${pageIdx + 1} / ${totalPages}</div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `<div class="kp-sheet-wrap">${sheetsHtml}</div>`;
+}
+
+function cetakKadPetak() {
+  if (!kadPetakDataCache || !kadPetakDataCache.meta) {
+    return notifyAction('appMsg', '', 'Tiada Kad Petak Dijana', 'Sila klik "Jana Kad Petak" terlebih dahulu sebelum mencetak.', false);
+  }
+  injectKadPetakStyles();
+  window.print();
+}
+
 Object.assign(window, {
   handleLogin,
   handleRegister,
@@ -2224,6 +2649,10 @@ Object.assign(window, {
   simpanBatch,
   resetFormBatch,
   renderJadualBatch,
+  kemaskiniLokasiDefaultKadPetak,
+  muatKadPetak,
+  renderKadPetakDariCache,
+  cetakKadPetak,
   pasangPwa
 });
 
