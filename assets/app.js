@@ -40,8 +40,29 @@ const APP_SHELL_HTML = `
           <i class="fa-solid fa-book-open"></i> Panduan Pengguna Sistem
         </a>
 
+        <p class="auth-link" style="margin-top:10px; margin-bottom:0;">
+          <a href="#" onclick="toggleAuth('forgot'); return false;"><i class="fa-solid fa-unlock-keyhole"></i> Lupa Kata Laluan?</a>
+        </p>
+
         <p class="auth-link">
           Belum mempunyai akaun fasiliti? <a href="#" onclick="toggleAuth(true); return false;">Mohon Daftar ID Baru</a>
+        </p>
+      </div>
+
+      <div id="forgotForm" class="hidden">
+        <div class="auth-icon-box"><i class="fa-solid fa-unlock-keyhole"></i></div>
+        <h2 class="auth-title">Lupa Kata Laluan</h2>
+        <p class="auth-subtitle">Kata laluan sementara akan dihantar ke e-mel yang didaftarkan</p>
+
+        <label for="forgotIdentifier"><i class="fa-regular fa-envelope"></i> ID Pengguna atau E-mel Berdaftar</label>
+        <input type="text" id="forgotIdentifier" placeholder="Contoh: siti_kkkl atau nama@moh.gov.my" autocomplete="username" onkeydown="if(event.key==='Enter') handleForgotPassword()">
+
+        <button type="button" class="btn btn-primary btn-block" id="btnForgot" onclick="handleForgotPassword()">
+          <i class="fa-solid fa-paper-plane"></i> Hantar Kata Laluan Sementara
+        </button>
+
+        <p class="auth-link">
+          Teringat kata laluan anda? <a href="#" onclick="toggleAuth(false); return false;">Kembali ke Log Masuk</a>
         </p>
       </div>
 
@@ -138,6 +159,9 @@ const APP_SHELL_HTML = `
           <a href="./panduan.html" class="btn btn-neutral btn-sm" style="text-decoration:none;">
             <i class="fa-solid fa-book-open"></i> Panduan
           </a>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="bukaModalTukarPass()">
+            <i class="fa-solid fa-key"></i> Tukar Kata Laluan
+          </button>
           <button type="button" class="btn btn-neutral btn-sm hidden" id="btnInstallPwaDash" onclick="pasangPwa()">
             <i class="fa-solid fa-download"></i> Pasang Aplikasi
           </button>
@@ -694,6 +718,30 @@ const APP_SHELL_HTML = `
     </div>
   </div>
 
+  <div id="changePassModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
+    <div class="confirm-box">
+      <h3 class="confirm-title" id="changePassTitle"><i class="fa-solid fa-key" style="color:var(--primary-light);"></i> Tukar Kata Laluan</h3>
+      <p class="confirm-text" style="margin-bottom:14px;">Masukkan kata laluan semasa dan kata laluan baharu (minimum 6 aksara).</p>
+
+      <label for="cpOldPass">Kata Laluan Semasa</label>
+      <input type="password" id="cpOldPass" placeholder="Masukkan kata laluan semasa" autocomplete="current-password">
+
+      <label for="cpNewPass">Kata Laluan Baharu (min. 6 aksara)</label>
+      <input type="password" id="cpNewPass" minlength="6" placeholder="Sekurang-kurangnya 6 aksara" autocomplete="new-password" oninput="semakPadananTukarPass()">
+
+      <label for="cpNewPassConfirm">Sahkan Kata Laluan Baharu</label>
+      <input type="password" id="cpNewPassConfirm" minlength="6" placeholder="Taip semula kata laluan baharu" autocomplete="new-password" oninput="semakPadananTukarPass()" onkeydown="if(event.key==='Enter') handleChangePassword()">
+      <div id="cpPassMatchHint" class="pass-match-hint hidden"></div>
+
+      <div class="confirm-actions" style="margin-top:16px;">
+        <button type="button" class="btn btn-neutral btn-sm" onclick="tutupModalTukarPass()">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSimpanPass" onclick="handleChangePassword()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Kata Laluan
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="confirm-box">
       <h3 class="confirm-title" id="confirmTitle">Pengesahan Tindakan</h3>
@@ -928,6 +976,8 @@ async function runBackend(actionName, payloadObj, callback, onErrorCallback) {
     else if (actionName === 'prosesPermohonanAdmin') runner.prosesPermohonanAdmin(payloadObj.adminUser, payloadObj.idMohon, payloadObj.tindakan, payloadObj.kuantitiLulusInput);
     else if (actionName === 'tambahStokStorUtama') runner.tambahStokStorUtama(payloadObj.adminUser, payloadObj.dataItem);
     else if (actionName === 'prosesAkaunPengguna') runner.prosesAkaunPengguna(payloadObj.adminUser, payloadObj.targetUserId, payloadObj.tindakan);
+    else if (actionName === 'forgotPassword') runner.forgotPassword(payloadObj.identifier);
+    else if (actionName === 'changePassword') runner.changePassword(payloadObj.user, payloadObj.currentPassword, payloadObj.newPassword);
     return;
   }
 
@@ -1036,10 +1086,16 @@ function formatNearestExpiryCell(near) {
     `<div style="font-size:0.68rem;color:#64748b;margin-top:2px;">Batch: ${escapeHtml(near.noBatch)}</div>`;
 }
 
-function toggleAuth(showRegister, keepMsg = false) {
+function toggleAuth(mode, keepMsg = false) {
   if (!keepMsg) document.getElementById('authMsg').classList.add('hidden');
-  document.getElementById('loginForm').classList.toggle('hidden', showRegister);
-  document.getElementById('registerForm').classList.toggle('hidden', !showRegister);
+  let view = 'login';
+  if (mode === true || mode === 'register') view = 'register';
+  else if (mode === 'forgot') view = 'forgot';
+
+  document.getElementById('loginForm').classList.toggle('hidden', view !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', view !== 'register');
+  const forgotEl = document.getElementById('forgotForm');
+  if (forgotEl) forgotEl.classList.toggle('hidden', view !== 'forgot');
 }
 
 function semakPadananKataLaluan() {
@@ -1154,9 +1210,145 @@ function handleLogin() {
     currentUser = res.user;
     simpanSesiSelamat(JSON.stringify(currentUser));
     paparDashboardPengguna();
+    if (currentUser.mustChangePassword) {
+      showNoticeModal(
+        'Tukar Kata Laluan Sementara',
+        'Anda sedang log masuk menggunakan kata laluan sementara. Sila tetapkan kata laluan baharu anda sekarang demi keselamatan akaun.',
+        true
+      ).then(() => bukaModalTukarPass());
+    }
   }, () => {
     btn.disabled = false;
     btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log Masuk';
+  });
+}
+
+async function handleForgotPassword() {
+  const inputEl = document.getElementById('forgotIdentifier');
+  const identifier = inputEl ? inputEl.value.trim() : '';
+  if (!identifier) {
+    await notifyAction('authMsg', '', 'Maklumat Tidak Lengkap', 'Sila masukkan ID Pengguna atau alamat e-mel yang didaftarkan.', false);
+    if (inputEl) inputEl.focus();
+    return;
+  }
+
+  const btn = document.getElementById('btnForgot');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghantar...';
+
+  runBackend('forgotPassword', { identifier }, async res => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Hantar Kata Laluan Sementara';
+    if (res && res.success) {
+      if (inputEl) inputEl.value = '';
+      toggleAuth(false, true);
+    }
+    await notifyAction('authMsg', 'Permintaan Set Semula Diproses', 'Gagal Menetapkan Semula Kata Laluan', res);
+  }, () => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Hantar Kata Laluan Sementara';
+  });
+}
+
+function semakPadananTukarPass() {
+  const passEl = document.getElementById('cpNewPass');
+  const confirmEl = document.getElementById('cpNewPassConfirm');
+  const hintEl = document.getElementById('cpPassMatchHint');
+  if (!passEl || !confirmEl || !hintEl) return true;
+
+  const pass = passEl.value;
+  const confirm = confirmEl.value;
+  if (!confirm) {
+    hintEl.className = 'pass-match-hint hidden';
+    hintEl.innerHTML = '';
+    confirmEl.classList.remove('input-err', 'input-ok');
+    return true;
+  }
+  if (pass === confirm) {
+    hintEl.className = 'pass-match-hint ok';
+    hintEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Kata laluan baharu sepadan.</span>';
+    confirmEl.classList.remove('input-err');
+    confirmEl.classList.add('input-ok');
+    return true;
+  }
+  hintEl.className = 'pass-match-hint err';
+  hintEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>Amaran: Kata laluan baharu tidak sepadan.</span>';
+  confirmEl.classList.remove('input-ok');
+  confirmEl.classList.add('input-err');
+  return false;
+}
+
+function bukaModalTukarPass() {
+  const modal = document.getElementById('changePassModal');
+  if (!modal) return;
+  document.getElementById('cpOldPass').value = '';
+  document.getElementById('cpNewPass').value = '';
+  document.getElementById('cpNewPassConfirm').value = '';
+  semakPadananTukarPass();
+  modal.onclick = (e) => { if (e.target === modal) tutupModalTukarPass(); };
+  modal.classList.remove('hidden');
+  setTimeout(() => document.getElementById('cpOldPass').focus(), 20);
+}
+
+function tutupModalTukarPass() {
+  const modal = document.getElementById('changePassModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.onclick = null;
+}
+
+async function handleChangePassword() {
+  const oldEl = document.getElementById('cpOldPass');
+  const newEl = document.getElementById('cpNewPass');
+  const confirmEl = document.getElementById('cpNewPassConfirm');
+
+  const currentPassword = oldEl.value;
+  const newPassword = newEl.value;
+  const confirmPassword = confirmEl.value;
+
+  if (!currentPassword) {
+    await showNoticeModal('Maklumat Tidak Lengkap', 'Sila masukkan kata laluan semasa anda.', false);
+    oldEl.focus();
+    return;
+  }
+  if (newPassword.length < 6) {
+    await showNoticeModal('Kata Laluan Terlalu Pendek', 'Kata laluan baharu mesti sekurang-kurangnya 6 aksara.', false);
+    newEl.focus();
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    semakPadananTukarPass();
+    await showNoticeModal('Amaran: Kata Laluan Tidak Sepadan', 'Kata laluan baharu pada kotak kedua tidak sama dengan kotak pertama.', false);
+    confirmEl.focus();
+    return;
+  }
+  if (newPassword === currentPassword) {
+    await showNoticeModal('Kata Laluan Sama', 'Kata laluan baharu mestilah berbeza daripada kata laluan semasa.', false);
+    newEl.focus();
+    return;
+  }
+
+  const btn = document.getElementById('btnSimpanPass');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+
+  runBackend('changePassword', { user: currentUser, currentPassword, newPassword }, async res => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Kata Laluan';
+    if (res && res.success) {
+      if (res.token && currentUser) {
+        currentUser.token = res.token;
+        currentUser.mustChangePassword = false;
+        simpanSesiSelamat(JSON.stringify(currentUser));
+      }
+      tutupModalTukarPass();
+      await notifyAction('appMsg', 'Kata Laluan Berjaya Ditukar', 'Gagal Menukar Kata Laluan', res);
+    } else {
+      await showNoticeModal('Gagal Menukar Kata Laluan', (res && res.message) ? res.message : 'Sila semak kata laluan semasa anda.', false);
+    }
+  }, () => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Kata Laluan';
   });
 }
 
@@ -1249,6 +1441,7 @@ function logout(skipServerCall) {
   }
   currentUser = null;
   padamSesiSelamat();
+  tutupModalTukarPass();
   document.getElementById('loginPass').value = '';
   document.getElementById('pillFasiliti').innerHTML = '<i class="fa-solid fa-hospital"></i> JKWPKL &amp; Putrajaya';
   document.getElementById('pillLevel').classList.add('hidden');
@@ -2010,6 +2203,11 @@ async function pasangPwa() {
 Object.assign(window, {
   handleLogin,
   handleRegister,
+  handleForgotPassword,
+  bukaModalTukarPass,
+  tutupModalTukarPass,
+  semakPadananTukarPass,
+  handleChangePassword,
   toggleAuth,
   kemaskiniInfoLevelDaftar,
   semakPadananKataLaluan,
