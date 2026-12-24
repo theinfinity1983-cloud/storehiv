@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stok-jkwpkl-v7';
+const CACHE_NAME = 'stok-jkwpkl-v8';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,14 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -38,9 +46,9 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
     return;
   }
-
   if (url.origin !== self.location.origin) return;
 
+  const hasQueryOnNavigate = req.mode === 'navigate' && Boolean(url.search);
   const isCoreAsset =
     req.mode === 'navigate' ||
     /\.(html|js|css|webmanifest)$/i.test(url.pathname);
@@ -49,7 +57,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !hasQueryOnNavigate) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
