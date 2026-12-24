@@ -123,17 +123,17 @@ const APP_SHELL_HTML = `
         <label for="regNama"><i class="fa-regular fa-user"></i> Nama Penuh Pegawai</label>
         <input type="text" id="regNama" placeholder="Contoh: Dr. Ahmad / PPP Siti">
 
-        <label for="regEmel"><i class="fa-regular fa-envelope"></i> E-mel Rasmi KKM (@moh.gov.my)</label>
-        <input type="email" id="regEmel" placeholder="Contoh: nama@moh.gov.my">
+        <label for="regEmel"><i class="fa-regular fa-envelope"></i> Alamat E-mel Aktif</label>
+        <input type="email" id="regEmel" placeholder="Contoh: nama@moh.gov.my atau emel lain">
 
         <label for="regId"><i class="fa-regular fa-id-badge"></i> ID Pengguna Pilihan (huruf/nombor/titik/_)</label>
         <input type="text" id="regId" placeholder="Contoh: siti_kkkl">
 
-        <label for="regPass"><i class="fa-solid fa-key"></i> Kata Laluan (min. 6 aksara)</label>
-        <input type="password" id="regPass" minlength="6" placeholder="Sekurang-kurangnya 6 aksara" oninput="semakPadananKataLaluan()">
+        <label for="regPass"><i class="fa-solid fa-key"></i> Kata Laluan (min. 8 aksara)</label>
+        <input type="password" id="regPass" minlength="8" placeholder="Sekurang-kurangnya 8 aksara" oninput="semakPadananKataLaluan()">
 
         <label for="regPassConfirm"><i class="fa-solid fa-lock"></i> Sahkan Kata Laluan</label>
-        <input type="password" id="regPassConfirm" minlength="6" placeholder="Taip semula kata laluan" oninput="semakPadananKataLaluan()" onkeydown="if(event.key==='Enter') handleRegister()">
+        <input type="password" id="regPassConfirm" minlength="8" placeholder="Taip semula kata laluan" oninput="semakPadananKataLaluan()" onkeydown="if(event.key==='Enter') handleRegister()">
         <div id="regPassMatchHint" class="pass-match-hint hidden"></div>
 
         <button class="btn btn-primary btn-block" id="btnReg" onclick="handleRegister()">
@@ -791,16 +791,16 @@ const APP_SHELL_HTML = `
   <div id="changePassModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
     <div class="confirm-box">
       <h3 class="confirm-title" id="changePassTitle"><i class="fa-solid fa-key" style="color:var(--primary-light);"></i> Tukar Kata Laluan</h3>
-      <p class="confirm-text" style="margin-bottom:14px;">Masukkan kata laluan semasa dan kata laluan baharu (minimum 6 aksara).</p>
+      <p class="confirm-text" style="margin-bottom:14px;">Masukkan kata laluan semasa dan kata laluan baharu (minimum 8 aksara).</p>
 
       <label for="cpOldPass">Kata Laluan Semasa</label>
       <input type="password" id="cpOldPass" placeholder="Masukkan kata laluan semasa" autocomplete="current-password">
 
-      <label for="cpNewPass">Kata Laluan Baharu (min. 6 aksara)</label>
-      <input type="password" id="cpNewPass" minlength="6" placeholder="Sekurang-kurangnya 6 aksara" autocomplete="new-password" oninput="semakPadananTukarPass()">
+      <label for="cpNewPass">Kata Laluan Baharu (min. 8 aksara)</label>
+      <input type="password" id="cpNewPass" minlength="8" placeholder="Sekurang-kurangnya 8 aksara" autocomplete="new-password" oninput="semakPadananTukarPass()">
 
       <label for="cpNewPassConfirm">Sahkan Kata Laluan Baharu</label>
-      <input type="password" id="cpNewPassConfirm" minlength="6" placeholder="Taip semula kata laluan baharu" autocomplete="new-password" oninput="semakPadananTukarPass()" onkeydown="if(event.key==='Enter') handleChangePassword()">
+      <input type="password" id="cpNewPassConfirm" minlength="8" placeholder="Taip semula kata laluan baharu" autocomplete="new-password" oninput="semakPadananTukarPass()" onkeydown="if(event.key==='Enter') handleChangePassword()">
       <div id="cpPassMatchHint" class="pass-match-hint hidden"></div>
 
       <div class="confirm-actions" style="margin-top:16px;">
@@ -1218,8 +1218,8 @@ async function handleRegister() {
   if (!/^[a-z0-9._-]{3,40}$/.test(data.userId)) {
     return notifyAction('authMsg', '', 'ID Pengguna Tidak Sah', 'ID Pengguna mesti 3–40 aksara (huruf, nombor, titik, sengkang atau garis bawah sahaja).', false);
   }
-  if (data.password.length < 6) {
-    return notifyAction('authMsg', '', 'Kata Laluan Terlalu Pendek', 'Kata laluan mesti sekurang-kurangnya 6 aksara.', false);
+  if (data.password.length < 8) {
+    return notifyAction('authMsg', '', 'Kata Laluan Terlalu Pendek', 'Kata laluan mesti sekurang-kurangnya 8 aksara.', false);
   }
   if (data.password !== passConfirm) {
     semakPadananKataLaluan();
@@ -1384,8 +1384,8 @@ async function handleChangePassword() {
     oldEl.focus();
     return;
   }
-  if (newPassword.length < 6) {
-    await showNoticeModal('Kata Laluan Terlalu Pendek', 'Kata laluan baharu mesti sekurang-kurangnya 6 aksara.', false);
+  if (newPassword.length < 8) {
+    await showNoticeModal('Kata Laluan Terlalu Pendek', 'Kata laluan baharu mesti sekurang-kurangnya 8 aksara.', false);
     newEl.focus();
     return;
   }
@@ -1515,6 +1515,11 @@ function logout(skipServerCall) {
   currentUser = null;
   padamSesiSelamat();
   tutupModalTukarPass();
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    try {
+      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
+    } catch (e) {}
+  }
   document.getElementById('loginPass').value = '';
   document.getElementById('pillFasiliti').innerHTML = '<i class="fa-solid fa-hospital"></i> JKWPKL &amp; Putrajaya';
   document.getElementById('pillLevel').classList.add('hidden');
